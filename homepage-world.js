@@ -255,6 +255,93 @@
   window.addEventListener('pagehide',()=>{cancelAnimationFrame(layoutFrame);cancelAnimationFrame(settleFrame);});
   layout();
   const texture = document.querySelector('.globe-texture');
+  const cities = [
+    {name: 'Portland · HQ1', latitude: 45.5152, longitude: -122.6784, url: 'https://1age.space/hq1/'},
+    {name: 'Washington, D.C. · HQ2', latitude: 38.86717, longitude: -76.98844, url: 'https://1age.space/hq2/'},
+  ];
+  const cityLayer = document.createElement('div');
+  cityLayer.className = 'world-city-layer';
+  cityLayer.setAttribute('role', 'group');
+  cityLayer.setAttribute('aria-label', 'Enter a 1AGE World city');
+  scene.append(cityLayer);
+  const pins = cities.map(city => {
+    const link = document.createElement('a');
+    link.href = city.url;
+    link.className = 'world-city-pin';
+    link.title = 'Enter ' + city.name;
+    link.setAttribute('aria-label', link.title);
+    cityLayer.append(link);
+    return link;
+  });
+  const zoomControls = document.createElement('div');
+  zoomControls.className = 'world-city-zoom';
+  cityLayer.append(zoomControls);
+  let cityZoom = 1;
+  let surfaceTurn = -100 / 360;
+  function changeZoom(factor) {
+    cityZoom = Math.max(1, Math.min(3, cityZoom * factor));
+    updateCities(surfaceTurn);
+  }
+  for (const [label, symbol, factor] of [['Zoom out', '−', 1 / 1.4], ['Zoom in', '+', 1.4]]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = symbol;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.addEventListener('click', () => changeZoom(factor));
+    zoomControls.append(button);
+  }
+  for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click']) {
+    cityLayer.addEventListener(event, e => e.stopPropagation());
+  }
+  function wheelZoom(event) {
+    event.preventDefault();
+    changeZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }
+  globe.addEventListener('wheel', wheelZoom, {passive: false});
+  cityLayer.addEventListener('wheel', wheelZoom, {passive: false});
+  const fingers = new Map();
+  let pinchDistance = 0;
+  function trackPinch(event) {
+    if (event.pointerType !== 'touch') return;
+    if (event.type === 'pointerup' || event.type === 'pointercancel') {
+      fingers.delete(event.pointerId);
+    } else if (event.type === 'pointerdown' || fingers.has(event.pointerId)) {
+      fingers.set(event.pointerId, [event.clientX, event.clientY]);
+    }
+    if (fingers.size !== 2) { pinchDistance = 0; return; }
+    const [a, b] = [...fingers.values()];
+    const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinchDistance > 5 && distance > 5) changeZoom(distance / pinchDistance);
+    pinchDistance = distance;
+  }
+  for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    globe.addEventListener(event, trackPinch);
+  }
+  function updateCities(turn) {
+    surfaceTurn = turn;
+    const rect = globe.getBoundingClientRect();
+    const parent = scene.getBoundingClientRect();
+    cityLayer.style.left = (rect.left - parent.left) + 'px';
+    cityLayer.style.top = (rect.top - parent.top) + 'px';
+    cityLayer.style.width = rect.width + 'px';
+    cityLayer.style.height = rect.height + 'px';
+    const canvas = globe.querySelector('canvas.globe-texture');
+    if (canvas) {
+      canvas.style.transformOrigin = '50% 18%';
+      canvas.style.transform = 'scale(' + cityZoom + ')';
+    }
+    cities.forEach((city, i) => {
+      const latitude = city.latitude * Math.PI / 180;
+      const angle = city.longitude * Math.PI / 180 - turn * 2 * Math.PI;
+      const x = Math.cos(latitude) * Math.sin(angle) * cityZoom;
+      const y = (-Math.sin(latitude) + 0.64) * cityZoom - 0.64;
+      const pin = pins[i];
+      pin.hidden = !canvas || Math.cos(angle) <= 0 || Math.hypot(x, y) > 0.96;
+      pin.style.left = (50 + 50 * x) + '%';
+      pin.style.top = (50 + 50 * y) + '%';
+    });
+  }
   // Project one continuous world map onto the sphere. No atlas handoff or fade.
   function movingGlobe() {
     const canvas = document.createElement('canvas');
@@ -271,7 +358,7 @@
     image.onload = () => {
       strip.width=image.width*3;strip.height=image.height;
       for(let i=0;i<3;i++) stripContext.drawImage(image,i*image.width,0);
-      ready=true;texture.after(canvas);texture.hidden=true;render(0);
+      ready=true;texture.after(canvas);texture.hidden=true;render(surfaceTurn);updateCities(surfaceTurn);
     };
     image.src = '/assets/world-surface.png';
     const tiles=[];
@@ -303,10 +390,11 @@
   window.setInterval(() => {
     const now = performance.now(), delta = Math.min(.25, (now-last)/1000); last = now;
     if (document.hidden) return;
-    if(!reduced.matches)elapsed += delta;
-    const turn = ((elapsed / 120 + manualTurn)%1+1)%1;
+    if (!reduced.matches && cityZoom === 1 && !cityLayer.matches(':hover, :focus-within')) elapsed += delta;
+    const turn = ((elapsed / 120 + manualTurn - 100 / 360)%1+1)%1;
     const lettering=document.querySelector('.world-letter');
     if(lettering){if(!lettering.children.length){lettering.textContent='';for(const char of '1AGE WORLD'){const span=document.createElement('b');span.textContent=char===' '?'\u00a0':char;lettering.appendChild(span);}}[...lettering.children].forEach((letter,i)=>{const phase=-turn*Math.PI*2+(i-4.5)*.18,depth=Math.cos(phase);letter.style.transform=`translate(-50%,-50%) translateX(${Math.sin(phase)*globe.clientWidth*.46}px) scaleX(${Math.max(.04,depth)})`;letter.style.opacity=depth>.04?'1':'0';});}
+    updateCities(turn);
     if (renderSurface && renderSurface(turn)) return;
     texture.style.backgroundPosition = `${turn*100}% center`;
   }, 100);
