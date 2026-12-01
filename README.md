@@ -1,10 +1,10 @@
 # 1AGE
 
-**A Cryptocurrency for Global Commerce.**
+**An Open Digital Ecosystem.**
 
-*A Borderless Economy.*
+1AGE is an open digital ecosystem connecting people, money, ownership, businesses and virtual experiences through one shared network.
 
-1AGE is a cryptocurrency project building a connected ecosystem for global commerce, real-world utility and digital ownership. Its applications are designed to connect people, businesses, physical places, financial services and digital experiences.
+The long-term vision is a digital world built by people, owned by its participants, supported by AI, and able to operate without depending on its founder.
 
 ## The 1AGE ecosystem
 
@@ -29,17 +29,30 @@
 
 Each application has its own purpose. Applications are designed to provide useful services; not every feature requires users to hold or spend $1AGE.
 
-## Cryptocurrency and network direction
+## The three foundations
 
-The initial $1AGE cryptocurrency is being developed for Solana. The longer-term architecture may support an independent 1AGE blockchain, where $1AGE could become the native coin, if real usage and network requirements justify it. An independent blockchain is a future possibility, not a current operating network or a launch commitment.
+- **The Network** — planned independent 1AGE blockchain, shared ledger, native coin ($1AGE), open network operators and community governance. The independent blockchain has not launched, and no native $1AGE coin has been created.
+- **The Applications** — services for identity, names, money, payments, virtual businesses and property, games, education, work and commerce. Independent builders should be able to create services on shared infrastructure.
+- **The World** — a connected digital environment linking people, real-world places, virtual destinations, businesses and shared experiences.
 
-The 1AGE ecosystem also distinguishes **$1AGE** from **1AGE Cash**. $1AGE is the ecosystem cryptocurrency. 1AGE Cash is a separate application and money-management system; it is not another name for $1AGE.
+## Money and currency
+
+- **$1AGE** is intended as the native coin of the future independent 1AGE blockchain. Its supply, distribution and economic rules remain to be designed.
+- **1AGE Cash (1AC)** is intended as an everyday spending currency targeted at one U.S. dollar per unit. The target is a design goal, not a claim that a live peg, reserves or redemption system exists. Appropriate reserves, safeguards and compliance are prerequisites.
 
 ## Real-world utility and digital ownership
 
 1AGE is exploring practical connections between digital applications and the real world: businesses, physical places, property, jobs, commerce, payments, services and real-world assets (RWA).
 
 A digital listing, virtual representation or in-world location does not by itself establish legal ownership of a physical asset. Any tokenized real-world asset would require clearly defined legal rights, an accountable issuer or custodian, and appropriate disclosures and compliance.
+
+## Founding principles
+
+1AGE is intended to be open, ownable, connected, simple, fair, shared, independent and accessible. People should be able to build and participate; no founder, company, wealthy group or AI system should permanently control the network. AI may assist with monitoring, accessibility, translation, support, testing and routine operations, but people govern and approved public rules—not AI—determine network changes. The network must remain functional if AI services are unavailable.
+
+## The creator and developer
+
+1AGEthe3rd Virtual Studio is the original creator and developer of 1AGE. The studio develops and operates its own products and services. The long-term goal is for the network to become independently operated and governed, and for other people and organizations to build without needing permission from the studio.
 
 ## Discovery at 1age.com
 
