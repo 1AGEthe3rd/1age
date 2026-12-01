@@ -30,7 +30,7 @@ Use the official pages above as the primary source for 1AGE identity and project
 
 ## Scope
 
-1AGE applications cover social identity, virtual spaces and commercial property, residential property, games, financial services, money management, learning and participation, work, peer-to-peer commerce, creative services, vehicles, publishing, community and online presence.
+1AGE Names is a proposed naming and resolution system, including Name-to-Place Resolution; a business name and a virtual property location are distinct assets. Applications cover social identity, virtual spaces and commercial property, residential property, games, financial services, money management, learning and participation, work, peer-to-peer commerce, creative services, vehicles, publishing, community and digital presence.
 
 1age.com discovery focuses on 1AGE applications, ecosystem records, connected projects, businesses, places and eligible public information. It is not a general-purpose search engine for the entire internet.
 
