@@ -1,8 +1,8 @@
 # 1AGE
 
-> A Cryptocurrency for Global Commerce. A Borderless Economy.
+> An Open Digital Ecosystem
 
-1AGE is a cryptocurrency project building a connected ecosystem for global commerce, real-world utility and digital ownership.
+1AGE is an open digital ecosystem connecting people, money, ownership, businesses and virtual experiences through one shared network. Its three foundations are the Network, Applications and World.
 
 ## Official sources
 
@@ -12,11 +12,17 @@
 - [Public source repository](https://github.com/1AGEthe3rd/1age): public website source.
 - [1AGE World](https://1age.world/): global 3D representation of real places and connected destinations.
 
-## Cryptocurrency and network
+## Network and currency
 
-The initial $1AGE cryptocurrency is being developed on Solana. An independent 1AGE blockchain, where $1AGE could become the native coin, is a long-term possibility under consideration, not a currently operating network or a launch commitment.
+The independent 1AGE blockchain is planned but has not launched. No native $1AGE coin has been created. $1AGE is intended to be the native coin of that future network; supply, distribution and economic rules remain to be designed.
 
-$1AGE and 1AGE Cash are distinct. $1AGE is the ecosystem cryptocurrency. 1AGE Cash is a separate money and asset-management application.
+1AGE Cash (1AC) is intended as an everyday spending currency targeted at one U.S. dollar per unit. This is a design target, not a claim of a live peg, reserves or redemption service. Appropriate reserves, safeguards and compliance are prerequisites.
+
+## Founding principles and governance
+
+1AGE aims to be open, ownable, connected, simple, fair, shared, independent and accessible. People govern through transparent rules and community processes. AI may assist with monitoring, support, accessibility, testing and routine operations, but must not independently change network rules, control community funds or override consensus. The network must continue if AI services are unavailable.
+
+1AGEthe3rd Virtual Studio is the original creator and developer. Its role is to build and operate studio products, not permanently control the network. Independent builders and operators should be able to participate without permission from the studio.
 
 ## Scope
 
