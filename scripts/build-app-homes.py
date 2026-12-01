@@ -27,7 +27,7 @@ def homes():
         page=re.sub(r'(<span class="brand-name">).*?(</span>)',lambda m:m[1]+name.removeprefix('1AGE ')+m[2],page,count=1)
         page=re.sub(r'(<h1\b[^>]*id="search-title"[^>]*>).*?(</h1>)',lambda m:m[1]+'Search '+name+m[2],page,count=1,flags=re.S)
         page=re.sub(r'<link rel="icon"[^>]*>','',page)
-        page=page.replace('</head>','<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-brand.svg?v=20261128"><link rel="icon" type="image/png" sizes="180x180" href="/favicon-brand.png?v=20261128"></head>',1)
+        page=page.replace('</head>','<link rel="icon" type="image/png" sizes="180x180" href="/favicon-brand.png?v=20261128"></head>',1)
         page=page.replace('/assets/apple-touch-icon-1.png','/favicon-brand.png?v=20261128')
         def schema(match):
             value=json.loads(match[1])
