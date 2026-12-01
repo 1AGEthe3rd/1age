@@ -10,6 +10,7 @@ The long-term vision is a digital world built by people, owned by its participan
 
 1AGE brings together independent applications and services that can work together as part of a broader economy. These include:
 
+- **1AGE Names** — a proposed naming and resolution system connecting names to people, businesses and places, while keeping a business name distinct from a virtual property location.
 - **1AGE World** — a global, interactive 3D representation of real places and connected destinations.
 - **1AGE Page** — an orbital social profile and identity experience.
 - **1AGE Space** — virtual spaces and a commercial-property platform.
@@ -25,7 +26,7 @@ The long-term vision is a digital world built by people, owned by its participan
 - **1AGE Plus** — optional ecosystem membership.
 - **1AGE Autos** — vehicle commerce and driving experiences.
 - **1AGE Blog and Forum** — publishing and community.
-- **1AGE Online** — discovery of people and services currently online.
+- **1AGE Online** — a digital-presence gateway for managing and accessing names, destinations and connected services.
 
 Each application has its own purpose. Applications are designed to provide useful services; not every feature requires users to hold or spend $1AGE.
 
