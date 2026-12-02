@@ -355,3 +355,166 @@
   .home-screen .ticker-headline { font-size: 10px; }
   .home-screen .world-controls { display: none !important; }
 }
+
+/* 1AGE desktop + landscape dial restoration.
+   Portrait mobile is deliberately excluded from every rule below. */
+@media screen and (orientation: landscape) {
+  /* The information ticker is removed from these compositions, even if its script reveals it. */
+  html[data-home-site="search"] body.home-screen .living-ticker {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Restore the twin rotating orbital tracks around the existing app dial. */
+  html[data-home-site="search"] body.home-screen .project-orbit {
+    isolation: isolate;
+  }
+  html[data-home-site="search"] body.home-screen .project-orbit::before,
+  html[data-home-site="search"] body.home-screen .project-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border: 1px solid #1bfd9c55;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    transform-origin: center;
+  }
+  html[data-home-site="search"] body.home-screen .project-orbit::before {
+    inset: 1% 8%;
+    border-color: #50e3d46b;
+    box-shadow: 0 0 14px #50e3d41c, inset 0 0 14px #50e3d410;
+    animation: oneage-orbit-track-a 46s linear infinite;
+  }
+  html[data-home-site="search"] body.home-screen .project-orbit::after {
+    inset: 9% 1%;
+    border-color: #b48cff66;
+    box-shadow: 0 0 14px #9945ff1c, inset 0 0 14px #9945ff10;
+    animation: oneage-orbit-track-b 62s linear infinite reverse;
+  }
+  html[data-home-site="search"] body.home-screen .project-orbit .project-planet {
+    z-index: 2;
+  }
+
+  @keyframes oneage-orbit-track-a {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes oneage-orbit-track-b {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+}
+
+/* Desktop / PC: same twin-dial composition, with larger fluid app buttons. */
+@media screen and (min-width: 1001px) and (orientation: landscape) {
+  html[data-home-site="search"] body.home-screen {
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .home-screen #main {
+    height: 100svh;
+    min-height: 0;
+    padding: clamp(92px, 12vh, 132px) 24px 18px;
+    flex: 1 1 auto;
+  }
+  .home-screen .universe {
+    min-height: 0;
+    height: 100%;
+  }
+  .home-screen .world-scene {
+    width: min(100%, 1500px);
+    height: min(74svh, 820px);
+    min-height: 0;
+    --earth: clamp(260px, 31vmin, 440px);
+  }
+  .home-screen .project-orbit {
+    width: min(92vw, 1320px);
+    height: min(72svh, 820px);
+    max-height: none;
+  }
+  .home-screen .project-planet {
+    --planet-size: clamp(76px, 6.5vw, 112px);
+  }
+  .home-screen .project-planet > svg {
+    width: 60%;
+    height: 60%;
+  }
+  .home-screen .project-planet > span {
+    top: calc(100% + 10px);
+    font-size: clamp(10px, .8vw, 13px);
+    padding: 5px 10px;
+  }
+  .home-screen .world-entry {
+    top: calc(50% + var(--earth) * .40);
+  }
+}
+
+/* Mobile / tablet landscape: preserve the same composition and scale to the viewport. */
+@media screen and (orientation: landscape) and (max-width: 1000px) {
+  html[data-home-site="search"] body.home-screen {
+    width: 100vw;
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .home-screen #main {
+    position: relative;
+    height: 100svh;
+    min-height: 0;
+    padding: max(54px, 13vh) 8px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .home-screen .universe {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .home-screen .world-scene {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    --earth: clamp(118px, 38vmin, 230px);
+  }
+  .home-screen .project-orbit {
+    width: min(94vw, 900px);
+    height: min(82svh, 520px);
+    max-height: none;
+  }
+  .home-screen .project-planet {
+    --planet-size: clamp(56px, 9vmin, 84px);
+  }
+  .home-screen .project-planet > svg {
+    width: 58%;
+    height: 58%;
+  }
+  .home-screen .project-planet > span {
+    top: calc(100% + 5px);
+    font-size: clamp(9px, 1.8vmin, 12px);
+    padding: 3px 7px;
+  }
+  .home-screen .world-entry {
+    top: calc(50% + var(--earth) * .42);
+    padding: 7px 16px;
+    font-size: clamp(10px, 1.8vmin, 13px);
+  }
+}
+
+/* Respect reduced-motion preferences without removing the twin orbital rings. */
+@media (prefers-reduced-motion: reduce) {
+  .home-screen .project-orbit::before,
+  .home-screen .project-orbit::after {
+    animation: none !important;
+  }
+}
+
