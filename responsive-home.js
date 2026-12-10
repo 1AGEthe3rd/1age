@@ -21,6 +21,7 @@
  function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth='flat';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
+  if(flat&&!portrait){const p=clamp(Math.min(w*.085,h*.19),22,100),orbitH=Math.max(44,h-p-40),orbitW=Math.max(orbitH,Math.min(w-p-32,orbitH*1.8));return {planet:p,orbitW,orbitH,earth:Math.max(32,Math.min(orbitH-p-14,w*.45))};}
   if(flat){const p=clamp(Math.min(w*.13,h*.15),30,100),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
   const p=clamp(Math.min(w*.075,h*.17),44,98);
   const earth=Math.max(84,Math.min(h*.73,w*(portrait?.62:.48),620));
@@ -35,7 +36,7 @@
   else {d.orbitW=Math.max(d.orbitW,Math.min(w-d.planet*1.06-margin,Math.max(d.orbitW*1.18,d.earth*1.8)));d.orbitH=Math.max(d.orbitH,Math.min(h-d.planet*1.06-24,Math.max(d.orbitH*1.35,d.earth*.85)));}
   return d;
  }
- function fit(scene){const w=scene.clientWidth,h=scene.clientHeight;if(w<1||h<1)return;const d=dimensions(w,h,root.dataset.orbitDepth==='flat',root.dataset.touchLayout==='portrait');if(root.dataset.mainDial==='ten'&&scene.querySelectorAll('.project-planet').length===10)expandDial(d,w,h,root.dataset.orbitDepth==='flat');scene.style.setProperty('--earth',d.earth+'px');scene.style.setProperty('--orbit-diameter',d.orbitW+'px');scene.style.setProperty('--orbit-height',d.orbitH+'px');root.style.setProperty('--ui-planet-size',d.planet+'px');}
+ function fit(scene){const w=scene.clientWidth,h=scene.clientHeight;if(w<1||h<1)return;const d=dimensions(w,h,root.dataset.orbitDepth==='flat',root.dataset.touchLayout==='portrait');if(root.dataset.touchLayout==='portrait'&&root.dataset.mainDial==='ten'&&scene.querySelectorAll('.project-planet').length===10)expandDial(d,w,h,root.dataset.orbitDepth==='flat');scene.style.setProperty('--earth',d.earth+'px');scene.style.setProperty('--orbit-diameter',d.orbitW+'px');scene.style.setProperty('--orbit-height',d.orbitH+'px');root.style.setProperty('--ui-planet-size',d.planet+'px');}
  window.OneAGEHomeLayout=Object.freeze({mode,dimensions,expandDial,fit,depth:()=>root.dataset.orbitDepth==='spatial'});
  landscape.addEventListener('change',sync);window.addEventListener('resize',sync,{passive:true});window.addEventListener('pageshow',sync);window.addEventListener('orientationchange',sync);window.screen?.orientation?.addEventListener?.('change',sync);sync();
 })();
