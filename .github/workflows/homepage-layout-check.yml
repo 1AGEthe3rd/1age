@@ -1,7 +1,7 @@
 name: Check homepage layout recovery
 on:
   pull_request:
-    paths: ['world.js', 'home-controls.js', 'home-refinement.css', 'device-layout.js', 'tests/*layout*.cjs', 'tests/homepage-restore.test.cjs', 'tests/world-touch-drag.test.cjs', '.github/workflows/homepage-layout-check.yml']
+    paths: ['index.html', 'homepage-layout-refresh.css', 'responsive-home.css', 'responsive-home.js', 'world.js', 'home-controls.js', 'home-refinement.css', 'device-layout.js', 'tests/*layout*.cjs', 'tests/homepage-restore.test.cjs', 'tests/homepage-presentation.test.cjs', 'tests/world-touch-drag.test.cjs', '.github/workflows/homepage-layout-check.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,5 +15,6 @@ jobs:
       - run: node tests/gamepad-input.test.mjs
       - run: node tests/orbit-layout.test.cjs
       - run: node tests/homepage-restore.test.cjs
+      - run: node tests/homepage-presentation.test.cjs
       - run: node tests/device-layout.test.cjs
       - run: node tests/world-touch-drag.test.cjs
