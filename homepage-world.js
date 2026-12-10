@@ -276,38 +276,80 @@
   let cityZoom = 1;
   let surfaceTurn = -100 / 360;
   let zoomX=50,zoomY=50;
-  function changeZoom(factor,x,y) {
-    if(Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect();zoomX=Math.max(0,Math.min(100,(x-r.left)/r.width*100));zoomY=Math.max(0,Math.min(100,(y-r.top)/r.height*100));}
-    cityZoom = Math.max(1, Math.min(3, cityZoom * factor));
-    updateCities(surfaceTurn);
+  const globeDialog=document.createElement('dialog');
+  globeDialog.className='homepage-geography';
+  globeDialog.setAttribute('aria-label','Explore real geography');
+  globeDialog.innerHTML='<div class="home-map-view"></div><button class="home-map-close" type="button" aria-label="Return to homepage">×</button><div class="home-map-status" role="status">Loading geographic detail…</div><a class="home-map-enter" href="https://1age.world/">Enter</a>';
+  document.body.append(globeDialog);
+  const mapView=globeDialog.querySelector('.home-map-view'), mapStatus=globeDialog.querySelector('.home-map-status');
+  let map=null, library=null, generation=0;
+  function loadMapLibrary(){
+    if(library)return library;
+    const base='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/';
+    function asset(tag,props){
+      return new Promise((resolve,reject)=>{
+        const el=document.createElement(tag);Object.assign(el,props);
+        el.onload=resolve;el.onerror=()=>{el.remove();reject(new Error('Map assets unavailable'));};document.head.append(el);
+      });
+    }
+    library=Promise.all([asset('link',{rel:'stylesheet',href:base+'maplibre-gl.css'}),asset('script',{src:base+'maplibre-gl.js',async:true})]).then(()=>window.maplibregl).catch(error=>{library=null;throw error;});
+    return library;
   }
+  function focusCoordinates(x,y){
+    const r=globe.getBoundingClientRect();
+    const nx=Math.max(-1,Math.min(1,(x-r.left-r.width/2)/(r.width/2)));
+    const ny=Math.max(-.99,Math.min(.99,(r.top+r.height/2-y)/(r.height/2)));
+    const latitude=Math.asin(ny)*180/Math.PI;
+    const longitude=surfaceTurn*360+Math.asin(Math.max(-1,Math.min(1,nx/Math.sqrt(1-ny*ny))))*180/Math.PI;
+    return [((longitude+540)%360)-180,Math.max(-80,Math.min(80,latitude))];
+  }
+  function openGeography(x,y){
+    if(globeDialog.open)return;
+    const center=focusCoordinates(x,y), token=++generation;
+    mapStatus.hidden=false;mapStatus.textContent='Loading geographic detail…';
+    globeDialog.showModal();
+    loadMapLibrary().then(lib=>{
+      if(token!==generation||!globeDialog.open)return;
+      if(!lib)throw new Error('Map library unavailable');
+      map=new lib.Map({container:mapView,style:'https://tiles.openfreemap.org/styles/liberty',center,zoom:1.7,minZoom:0,maxZoom:19,attributionControl:true,renderWorldCopies:false,dragRotate:false});
+      const active=map;
+      active.on('style.load',()=>{active.setProjection({type:'globe'});});
+      active.once('load',()=>{
+        if(active!==map)return;
+        mapStatus.hidden=true;
+        for(const city of cities){
+          const link=document.createElement('a');link.className='home-map-city';link.href=city.url;
+          link.setAttribute('aria-label','Enter '+city.name);link.title='Enter '+city.name;link.textContent=city.name;
+          new lib.Marker({element:link,anchor:'bottom'}).setLngLat([city.longitude,city.latitude]).addTo(active);
+        }
+      });
+      active.on('error',()=>{if(active===map&&!active.loaded()){mapStatus.hidden=false;mapStatus.textContent='Some geographic data is unavailable. Try again or return to the homepage.';}});
+      active.on('idle',()=>{if(active===map)mapStatus.hidden=true;});
+      active.getCanvas().setAttribute('aria-label','Geographic globe. Drag to explore; scroll or pinch to zoom.');
+      requestAnimationFrame(()=>{if(active===map)active.resize();});
+    }).catch(()=>{if(token===generation&&globeDialog.open){mapStatus.hidden=false;mapStatus.textContent='Geographic detail is unavailable. Close to return to the original globe.';}});
+  }
+  globeDialog.querySelector('.home-map-close').addEventListener('click',()=>globeDialog.close());
+  globeDialog.addEventListener('close',()=>{generation++;if(map){map.remove();map=null;}mapView.replaceChildren();globe.focus({preventScroll:true});});
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click']) {
     cityLayer.addEventListener(event, e => e.stopPropagation());
   }
-  function wheelZoom(event) {
-    event.preventDefault();
-    changeZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12,event.clientX,event.clientY);
-  }
-  globe.addEventListener('wheel', wheelZoom, {passive: false});
-  cityLayer.addEventListener('wheel', wheelZoom, {passive: false});
-  const fingers = new Map();
-  let pinchDistance = 0;
-  function trackPinch(event) {
-    if (event.pointerType !== 'touch') return;
-    if (event.type === 'pointerup' || event.type === 'pointercancel') {
-      fingers.delete(event.pointerId);
-    } else if (event.type === 'pointerdown' || fingers.has(event.pointerId)) {
-      fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    }
-    if (fingers.size !== 2) { pinchDistance = 0; return; }
-    const [a, b] = [...fingers.values()];
-    const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinchDistance > 5 && distance > 5) changeZoom(distance / pinchDistance,(a[0]+b[0])/2,(a[1]+b[1])/2);
-    pinchDistance = distance;
-  }
-  for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
-    globe.addEventListener(event, trackPinch);
-  }
+  function wheelZoom(event){if(event.deltaY>=0)return;event.preventDefault();event.stopImmediatePropagation();openGeography(event.clientX,event.clientY);}
+  globe.addEventListener('wheel',wheelZoom,{passive:false,capture:true});
+  cityLayer.addEventListener('wheel',wheelZoom,{passive:false,capture:true});
+  globe.addEventListener('dblclick',event=>{event.preventDefault();openGeography(event.clientX,event.clientY);});
+  globe.addEventListener('keydown',event=>{if(event.key==='+'||event.key==='='){event.preventDefault();const r=globe.getBoundingClientRect();openGeography(r.left+r.width/2,r.top+r.height/2);}});
+  let pinchStart=0;
+  globe.addEventListener('touchstart',event=>{
+    if(event.touches.length===2){const [a,b]=event.touches;pinchStart=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);event.preventDefault();}
+  },{passive:false,capture:true});
+  globe.addEventListener('touchmove',event=>{
+    if(event.touches.length!==2||!pinchStart)return;
+    const [a,b]=event.touches;
+    const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    if(d>pinchStart*1.08){event.preventDefault();event.stopImmediatePropagation();pinchStart=0;openGeography((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);}
+  },{passive:false,capture:true});
+  for(const event of ['touchend','touchcancel'])globe.addEventListener(event,()=>{pinchStart=0;});
   function updateCities(turn) {
     surfaceTurn = turn;
     const rect = globe.getBoundingClientRect();
@@ -379,7 +421,7 @@
   window.addEventListener?.('1age-world-turn',event=>{manualTurn+=event.detail;});
   window.setInterval(() => {
     const now = performance.now(), delta = Math.min(.25, (now-last)/1000); last = now;
-    if (document.hidden) return;
+    if (document.hidden || globeDialog.open) return;
     if (!reduced.matches && cityZoom === 1 && !cityLayer.matches(':hover, :focus-within')) elapsed += delta;
     const turn = ((elapsed / 120 + manualTurn - 100 / 360)%1+1)%1;
     const lettering=document.querySelector('.world-letter');
