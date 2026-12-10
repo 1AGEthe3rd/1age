@@ -276,13 +276,18 @@
   let cityZoom = 1;
   let surfaceTurn = -100 / 360;
   let zoomX=50,zoomY=50;
+  const safariStyle=document.createElement('style');safariStyle.textContent="\n/* Safari viewport repair */\n.homepage-geography .home-map-view{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1;opacity:0}\n.homepage-geography[data-map-ready=\"true\"] .home-map-view{opacity:1}\n.homepage-geography .home-map-fallback{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#111020,#000 72%)}\n.home-map-fallback canvas,.home-map-fallback img{display:block;width:min(76vw,60dvh);height:min(76vw,60dvh);border-radius:50%;border:1px solid #b48cff;box-shadow:0 0 35px #9945ff80;object-fit:cover}\n.homepage-geography[data-map-ready=\"true\"] .home-map-fallback{visibility:hidden}\n.homepage-geography .home-map-status{z-index:3}\n.home-map-city-fallback{position:absolute;z-index:2;top:calc(50% + min(38vw,30dvh) + 12px);left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}\n.homepage-geography[data-map-ready=\"true\"] .home-map-city-fallback{display:none}\nhtml[data-home-site][data-touch-layout]:not([data-touch-layout=\"portrait\"]) body.home-screen:not(.results-open):not(.information-open) .universe{inset:12px 0 12px!important}\nhtml[data-home-site][data-touch-layout]:not([data-touch-layout=\"portrait\"]) body.home-screen .world-scene :is(.world-globe,.project-orbit,.project-planet){box-sizing:border-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important}\n";document.head.append(safariStyle);
   const globeDialog=document.createElement('dialog');
   globeDialog.className='homepage-geography';
   globeDialog.setAttribute('aria-label','Explore real geography');
-  globeDialog.innerHTML='<div class="home-map-view"></div><button class="home-map-close" type="button" aria-label="Return to homepage">×</button><div class="home-map-status" role="status">Loading geographic detail…</div><a class="home-map-enter" href="https://1age.world/">Enter</a>';
+  globeDialog.innerHTML='<div class="home-map-fallback"></div><div class="home-map-view"></div><div class="home-map-city-fallback"></div><button class="home-map-close" type="button" aria-label="Return to homepage">×</button><div class="home-map-status" role="status">Loading geographic detail…</div><a class="home-map-enter" href="https://1age.world/">Enter</a>';
   document.body.append(globeDialog);
   const mapView=globeDialog.querySelector('.home-map-view'), mapStatus=globeDialog.querySelector('.home-map-status');
-  let map=null, library=null, generation=0;
+  let map=null, library=null, generation=0, mapTimeout=0;
+  const fallback=globeDialog.querySelector('.home-map-fallback');
+  for(const city of cities){const a=document.createElement('a');a.href=city.url;a.className='home-map-city';a.textContent=city.name;globeDialog.querySelector('.home-map-city-fallback').append(a);}
+  function showLocalEarth(){fallback.replaceChildren();const source=globe.querySelector('canvas.globe-texture');if(source){const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.getContext('2d').drawImage(source,0,0);fallback.append(canvas);}else{const image=document.createElement('img');image.src='/assets/world-surface.png';image.alt='Local Earth map';fallback.append(image);}}
+  function failMap(token){if(token!==generation||!globeDialog.open)return;clearTimeout(mapTimeout);mapTimeout=0;globeDialog.dataset.mapReady='false';mapStatus.hidden=false;mapStatus.textContent='Live geographic detail unavailable. Return to the globe or enter a city below.';if(map){map.remove();map=null;}mapView.replaceChildren();}
   function loadMapLibrary(){
     if(library)return library;
     const base='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/';
@@ -306,17 +311,17 @@
   function openGeography(x,y){
     if(globeDialog.open)return;
     const center=focusCoordinates(x,y), token=++generation;
-    mapStatus.hidden=false;mapStatus.textContent='Loading geographic detail…';
-    globeDialog.showModal();
+    globeDialog.dataset.mapReady='false';showLocalEarth();mapStatus.hidden=false;mapStatus.textContent='Loading geographic detail…';
+    globeDialog.showModal();clearTimeout(mapTimeout);mapTimeout=setTimeout(()=>failMap(token),18000);
     loadMapLibrary().then(lib=>{
-      if(token!==generation||!globeDialog.open)return;
+      if(token!==generation||!globeDialog.open||!mapTimeout)return;
       if(!lib)throw new Error('Map library unavailable');
       map=new lib.Map({container:mapView,style:'https://tiles.openfreemap.org/styles/liberty',center,zoom:1.7,minZoom:0,maxZoom:19,attributionControl:true,renderWorldCopies:false,dragRotate:false});
       const active=map;
-      active.on('style.load',()=>{active.setProjection({type:'globe'});});
+      active.on('style.load',()=>{try{active.setProjection({type:'globe'});}catch(error){console.warn('Globe projection unavailable',error);}});
       active.once('load',()=>{
         if(active!==map)return;
-        mapStatus.hidden=true;
+        active.resize();
         for(const city of cities){
           const link=document.createElement('a');link.className='home-map-city';link.href=city.url;
           link.setAttribute('aria-label','Enter '+city.name);link.title='Enter '+city.name;link.textContent=city.name;
@@ -324,13 +329,14 @@
         }
       });
       active.on('error',()=>{if(active===map&&!active.loaded()){mapStatus.hidden=false;mapStatus.textContent='Some geographic data is unavailable. Try again or return to the homepage.';}});
-      active.on('idle',()=>{if(active===map)mapStatus.hidden=true;});
+      active.on('idle',()=>{if(active!==map||!active.isStyleLoaded()||!active.areTilesLoaded())return;const cv=active.getCanvas();if(cv.width<2||cv.height<2||mapView.clientWidth<2||mapView.clientHeight<2)return;clearTimeout(mapTimeout);mapTimeout=0;globeDialog.dataset.mapReady='true';mapStatus.hidden=true;});
+      active.getCanvas().addEventListener('webglcontextlost',()=>failMap(token),{once:true});
       active.getCanvas().setAttribute('aria-label','Geographic globe. Drag to explore; scroll or pinch to zoom.');
-      requestAnimationFrame(()=>{if(active===map)active.resize();});
-    }).catch(()=>{if(token===generation&&globeDialog.open){mapStatus.hidden=false;mapStatus.textContent='Geographic detail is unavailable. Close to return to the original globe.';}});
+      requestAnimationFrame(()=>{if(active===map)active.resize();requestAnimationFrame(()=>{if(active===map)active.resize();});});
+    }).catch(()=>failMap(token));
   }
   globeDialog.querySelector('.home-map-close').addEventListener('click',()=>globeDialog.close());
-  globeDialog.addEventListener('close',()=>{generation++;if(map){map.remove();map=null;}mapView.replaceChildren();globe.focus({preventScroll:true});});
+  globeDialog.addEventListener('close',()=>{generation++;clearTimeout(mapTimeout);mapTimeout=0;if(map){map.remove();map=null;}mapView.replaceChildren();globe.focus({preventScroll:true});});
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click']) {
     cityLayer.addEventListener(event, e => e.stopPropagation());
   }
