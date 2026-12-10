@@ -18,10 +18,10 @@
   if(previous==='portrait'&&visual&&visual.height<window.innerHeight*.8)return previous;
   return landscape.matches?'landscape':'portrait';
  }
- function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth=next==='portrait'&&root.dataset.homeSite==='search'?'flat':'spatial';window.dispatchEvent(new Event('1age-layout-change'));}
+ function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth='flat';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
-  if(flat){const p=clamp(w*.13,44,76),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
+  if(flat){const p=clamp(Math.min(w*.13,h*.15),30,100),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
   const p=clamp(Math.min(w*.075,h*.17),44,98);
   const earth=Math.max(84,Math.min(h*.73,w*(portrait?.62:.48),620));
   const orbitW=Math.max(earth+Math.min(p,32),Math.min(w-p*1.35-18,w*(portrait?.82:.74),earth*2.25));

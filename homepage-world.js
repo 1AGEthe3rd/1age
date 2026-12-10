@@ -273,30 +273,20 @@
     cityLayer.append(link);
     return link;
   });
-  const zoomControls = document.createElement('div');
-  zoomControls.className = 'world-city-zoom';
-  cityLayer.append(zoomControls);
   let cityZoom = 1;
   let surfaceTurn = -100 / 360;
-  function changeZoom(factor) {
+  let zoomX=50,zoomY=50;
+  function changeZoom(factor,x,y) {
+    if(Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect();zoomX=Math.max(0,Math.min(100,(x-r.left)/r.width*100));zoomY=Math.max(0,Math.min(100,(y-r.top)/r.height*100));}
     cityZoom = Math.max(1, Math.min(3, cityZoom * factor));
     updateCities(surfaceTurn);
-  }
-  for (const [label, symbol, factor] of [['Zoom out', '−', 1 / 1.4], ['Zoom in', '+', 1.4]]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = symbol;
-    button.setAttribute('aria-label', label);
-    button.title = label;
-    button.addEventListener('click', () => changeZoom(factor));
-    zoomControls.append(button);
   }
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click']) {
     cityLayer.addEventListener(event, e => e.stopPropagation());
   }
   function wheelZoom(event) {
     event.preventDefault();
-    changeZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12);
+    changeZoom(event.deltaY < 0 ? 1.12 : 1 / 1.12,event.clientX,event.clientY);
   }
   globe.addEventListener('wheel', wheelZoom, {passive: false});
   cityLayer.addEventListener('wheel', wheelZoom, {passive: false});
@@ -312,7 +302,7 @@
     if (fingers.size !== 2) { pinchDistance = 0; return; }
     const [a, b] = [...fingers.values()];
     const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinchDistance > 5 && distance > 5) changeZoom(distance / pinchDistance);
+    if (pinchDistance > 5 && distance > 5) changeZoom(distance / pinchDistance,(a[0]+b[0])/2,(a[1]+b[1])/2);
     pinchDistance = distance;
   }
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
@@ -328,14 +318,14 @@
     cityLayer.style.height = rect.height + 'px';
     const canvas = globe.querySelector('canvas.globe-texture');
     if (canvas) {
-      canvas.style.transformOrigin = '50% 18%';
+      canvas.style.transformOrigin = `${zoomX}% ${zoomY}%`;
       canvas.style.transform = 'scale(' + cityZoom + ')';
     }
     cities.forEach((city, i) => {
       const latitude = city.latitude * Math.PI / 180;
       const angle = city.longitude * Math.PI / 180 - turn * 2 * Math.PI;
-      const x = Math.cos(latitude) * Math.sin(angle) * cityZoom;
-      const y = (-Math.sin(latitude) + 0.64) * cityZoom - 0.64;
+      const x = Math.cos(latitude) * Math.sin(angle) * cityZoom + (1-zoomX/50)*(cityZoom-1);
+      const y = -Math.sin(latitude) * cityZoom + (1-zoomY/50)*(cityZoom-1);
       const pin = pins[i];
       pin.hidden = !canvas || Math.cos(angle) <= 0 || Math.hypot(x, y) > 0.96;
       pin.style.left = (50 + 50 * x) + '%';
