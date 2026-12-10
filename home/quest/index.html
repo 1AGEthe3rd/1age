@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=ten-dial-001"></script>
+<script src="/responsive-home.js?v=geo-dials-20261210"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE Quest</title><meta name="description" content="Explore 1AGE Quest through the shared 1AGE interface."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/home/quest/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE Quest">
@@ -17,7 +17,27 @@ html[data-home-site="search"][data-touch-layout="portrait"] :is(.console-control
 html[data-main-dial="ten"] .home-screen .project-planet>span{display:none!important;}
 html[data-main-dial="ten"] .home-screen .dial-selection{position:absolute;z-index:12;left:50%;top:max(0px,calc(50% - max(var(--earth), calc(var(--orbit-height) + var(--ui-planet-size)))*.5 - 28px));transform:translateX(-50%);font-size:clamp(15px,2.5vmin,21px);font-weight:600;line-height:22px;color:#fff;white-space:nowrap;pointer-events:none;}
 html[data-main-dial="ten"] .home-screen .dial-selection[hidden],html[data-main-dial="ten"] .home-screen:is(.results-open,.information-open,.search-open) .dial-selection{display:none!important;}
-</style><link rel="stylesheet" href="/world-geo.css?v=city-globe-033"><link rel="stylesheet" href="/homepage-layout-refresh.css?v=review-20261202-001"><link rel="icon" type="image/svg+xml" href="/assets/app-icons/quest.svg"><link rel="icon" type="image/png" sizes="96x96" href="/assets/app-icons/quest.png"><link rel="stylesheet" href="/virtual-entry.css"></head>
+</style><link rel="stylesheet" href="/world-geo.css?v=city-globe-033"><link rel="stylesheet" href="/homepage-layout-refresh.css?v=review-20261202-001">
+<style id="homepage-geography-upgrade">
+.home-screen .brand:is(:active,.is-pressing,[aria-expanded="true"]) .brand-circle{background:var(--green,#1bfd9c)!important;border-color:var(--green,#1bfd9c)!important;box-shadow:0 0 9px #1bfd9c,0 0 28px #1bfd9ca0,0 0 48px #1bfd9c45!important}
+.home-screen .brand:is(:active,.is-pressing,[aria-expanded="true"]) .brand-circle img{background:transparent!important;filter:drop-shadow(0 0 5px #1bfd9c)}
+.home-screen .brand:focus-visible .brand-circle{outline:2px solid #fff;outline-offset:3px}
+html[data-home-site][data-touch-layout]:not([data-touch-layout="portrait"]) body.home-screen .world-scene .project-orbit{width:var(--orbit-diameter)!important;height:var(--orbit-height)!important;border-radius:50%!important}
+html[data-home-site][data-touch-layout]:not([data-touch-layout="portrait"]) body.home-screen .world-entry{z-index:21!important;top:calc(50% + var(--earth)*.30)!important}
+html[data-home-site][data-touch-layout="landscape"] body.home-screen :is(.living-ticker,#studio-ticker){display:none!important}
+.home-screen .world-globe{touch-action:none!important}
+.home-screen .world-city-zoom{display:none!important}
+.homepage-geography{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:white;overflow:hidden;box-sizing:border-box}
+.homepage-geography::backdrop{background:#000}
+.home-map-view{position:absolute;inset:0;background:#000}
+.home-map-close,.home-map-enter{position:absolute;z-index:2;border:1px solid #1bfd9c;border-radius:999px;color:#fff;background:#04120f;font:600 15px system-ui;text-decoration:none;display:grid;place-items:center}
+.home-map-close{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;font-size:28px;cursor:pointer}
+.home-map-enter{bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));left:50%;transform:translateX(-50%);padding:10px 24px}
+.home-map-status{position:absolute;z-index:2;top:20px;left:16px;max-width:calc(100% - 90px);padding:8px 12px;background:#06140fee;border-radius:10px;color:#fff;font:14px system-ui}
+.home-map-status[hidden]{display:none}
+.home-map-city{font:600 12px system-ui;color:#fff;background:#111a15e8;border:1px solid #ffe18c;border-radius:20px;text-decoration:none;padding:6px 10px;box-shadow:0 0 13px #ffcf69;white-space:nowrap}
+.home-map-city:focus-visible,.home-map-close:focus-visible,.home-map-enter:focus-visible{outline:2px solid white;outline-offset:3px}
+</style><link rel="icon" type="image/svg+xml" href="/assets/app-icons/quest.svg"><link rel="icon" type="image/png" sizes="96x96" href="/assets/app-icons/quest.png"><link rel="stylesheet" href="/virtual-entry.css"></head>
 <body class="virtual-entry home-screen" data-home-app="quest"><a class="skip" href="#main">Skip to content</a><div class="starfield" aria-hidden="true"></div>
 <header class="site-header"><div class="header-hub"><div class="header-wings" id="header-wings" hidden></div><button class="brand" type="button" aria-label="1AGE menu" aria-expanded="false" aria-controls="header-wings"><span class="brand-circle"><img src="/assets/1age-logo.svg" alt="" width="84" height="84"></span><span class="brand-name">Quest</span></button></div>
 </header>
@@ -73,5 +93,5 @@ html[data-main-dial="ten"] .home-screen .dial-selection[hidden],html[data-main-d
 <script src="/living-ticker.js?v=ten-dial-001" defer></script>
 </main>
 
-<script src="/homepage-world.js?v=city-globe-033" defer></script><script src="/homepage-home-controls.js?v=menu-services-002" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
+<script src="/homepage-world.js?v=geo-dials-20261210" defer></script><script src="/homepage-home-controls.js?v=menu-services-002" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
 <script src="/world-geo.js?v=city-globe-033" defer></script><script type="module" src="/virtual-entry.mjs"></script><noscript><p>Enable JavaScript for the 3D environment.</p></noscript></body></html>
