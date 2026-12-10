@@ -21,7 +21,7 @@
  function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth='flat';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
-  if(flat&&!portrait){const p=clamp(Math.min(w*.085,h*.19),22,100),orbitH=Math.max(44,h-p-40),orbitW=Math.max(orbitH,Math.min(w-p-32,orbitH*1.8));return {planet:p,orbitW,orbitH,earth:Math.max(32,Math.min(orbitH-p-14,w*.45))};}
+  if(flat&&!portrait){const gap=6,s=Math.sin(Math.PI/10),available=Math.max(44,h-40),p=Math.max(14,Math.min(w*.085,h*.19,100,(available*s-gap)/(1+s))),orbitH=Math.max(44,h-p-40),orbitW=Math.max(orbitH,Math.min(w-p-32,orbitH*1.8));return {planet:p,orbitW,orbitH,earth:Math.max(32,Math.min(orbitH-p-14,w*.45))};}
   if(flat){const p=clamp(Math.min(w*.13,h*.15),30,100),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
   const p=clamp(Math.min(w*.075,h*.17),44,98);
   const earth=Math.max(84,Math.min(h*.73,w*(portrait?.62:.48),620));
