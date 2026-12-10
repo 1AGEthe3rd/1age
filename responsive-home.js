@@ -18,7 +18,7 @@
   if(previous==='portrait'&&visual&&visual.height<window.innerHeight*.8)return previous;
   return landscape.matches?'landscape':'portrait';
  }
- function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth=next==='portrait'&&root.dataset.homeSite==='search'?'flat':'spatial';window.dispatchEvent(new Event('1age-layout-change'));}
+ function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth=(next==='portrait'||next==='landscape')&&root.dataset.homeSite==='search'?'flat':'spatial';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
   if(flat){const p=clamp(w*.13,44,76),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
