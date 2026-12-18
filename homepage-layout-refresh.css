@@ -3,7 +3,7 @@
 
 .home-screen {
   --neon-page: #55b8ff;
-  --neon-space: #e2ffdc;
+  --neon-space: #FFFFFF;
   --neon-games: #ffbb55;
   --neon-quest: #c18bff;
   --neon-work: #55b8ff;
@@ -528,7 +528,7 @@ html[data-home-site] body.home-screen .world-globe{border-color:#b48cff!importan
 html[data-home-site] body.home-screen .world-globe::before{border-color:#b48cff!important}
 html[data-home-site] body.home-screen .world-entry{z-index:20!important}
 html[data-home-site] body.home-screen .project-planet[data-slot="0"]{--accent:#55B8FF!important}
-html[data-home-site] body.home-screen .project-planet[data-slot="1"]{--accent:#FF8A5B!important}
+html[data-home-site] body.home-screen .project-planet[data-slot="1"]{--accent:#FFFFFF!important}
 html[data-home-site] body.home-screen .project-planet[data-slot="2"]{--accent:#FFBB55!important}
 html[data-home-site] body.home-screen .project-planet[data-slot="3"]{--accent:#E875FF!important}
 html[data-home-site] body.home-screen .project-planet[data-slot="4"]{--accent:#7385FF!important}
