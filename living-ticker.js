@@ -75,7 +75,9 @@
       world: ['1AGE World — One connected universe.', 'Explore the immersive environment and its application destinations.', 'Web hosting and native launch paths are being reconciled; application services develop independently.']
     };
     window.addEventListener('1age-project-selected', event => {
-      const {slug, name, accent} = event.detail || {};
+      const {slug, name, accent: fallbackAccent} = event.detail || {};
+      const planet = [...document.querySelectorAll('.project-planet')].find(p => {try{return new URL(p.href).hostname === '1age.'+slug;}catch{return false;}});
+      const accent = planet ? getComputedStyle(planet).getPropertyValue('--accent').trim() || fallbackAccent : fallbackAccent;
       document.body.classList.add('project-selected');
       const facts = projects[slug] || [name, 'Explore this destination through the shared 1AGE interface.'];
       activeName=Object.hasOwn(projects,slug)?slug[0].toUpperCase()+slug.slice(1):'';
