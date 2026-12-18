@@ -4,7 +4,7 @@
  let group='closed';
  const paths={social:'<circle cx="20" cy="19" r="6"/><circle cx="44" cy="19" r="6"/><circle cx="32" cy="43" r="6"/><path d="m24 22 6 15m10-15-6 15M26 19h12"/>',about:'<circle cx="32" cy="32" r="24"/><path d="M32 29v18M32 18v2"/>',store:'<path d="M12 24h40l-4 30H16zM22 24v-7a10 10 0 0 1 20 0v7"/>',blog:'<rect x="10" y="10" width="44" height="44" rx="4"/><path d="M20 21h24M20 31h24M20 41h16"/>',contact:'<rect x="8" y="14" width="48" height="36" rx="6"/><path d="m9 16 23 18 23-18"/>'};
  let socials=[{name:'GitHub',symbol:'GH',url:'https://github.com/1AGEthe3rd/1age'}];
- const extraApps=[{name:"Studio",url:"https://1agethe3rd.com/",art:'<path d="M10 54V24L32 10l22 14v30H10z M23 54V36h18v18 M18 28h28"/>'}];
+ const extraApps=[{name:"Studio",url:"https://1agethe3rd.com/",image:"https://1agethe3rd.com/assets/1agethe3rd-logo.png"}];
  function header(next){
   if(!brand||!wings)return;
   const hub=wings.parentElement,restoreFocus=document.activeElement===brand;
@@ -22,7 +22,7 @@
    const node=document.createElement(item.url?'a':'button');node.className='header-planet';
    if(item.url){node.href=item.url;if(next==='social'){node.target='_blank';node.rel='noopener noreferrer';}}else{node.type='button';if(item.action)node.addEventListener('click',item.action);else node.disabled=true;}
    const circle=document.createElement('span');circle.className='header-planet-circle';
-   if(item.art)circle.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+item.art+'</svg>';else circle.textContent=item.symbol;
+   if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='';img.style.cssText='width:78%;height:78%;object-fit:contain';circle.append(img);}else if(item.art)circle.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+item.art+'</svg>';else circle.textContent=item.symbol;
    const label=document.createElement('span');label.textContent=item.name;node.append(circle,label);track.append(node);
   });
   if(!track.contains(brand))track.append(brand);
