@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=safari-globe-20261210-r2"></script>
+<script src="/responsive-home.js?v=circular-dial-20261218"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE</title><meta name="description" content="Search across blockchains with 1AGE, a Solana-based infrastructure project connecting blockchain discovery and independently useful applications."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE">
@@ -37,6 +37,11 @@ html[data-home-site][data-touch-layout="landscape"] body.home-screen :is(.living
 .home-map-status[hidden]{display:none}
 .home-map-city{font:600 12px system-ui;color:#fff;background:#111a15e8;border:1px solid #ffe18c;border-radius:20px;text-decoration:none;padding:6px 10px;box-shadow:0 0 13px #ffcf69;white-space:nowrap}
 .home-map-city:focus-visible,.home-map-close:focus-visible,.home-map-enter:focus-visible{outline:2px solid white;outline-offset:3px}
+</style><style id="unified-dial-controls">
+html[data-home-site] body.home-screen .dial-selection{display:none!important}
+html[data-home-site] body.home-screen .brand .brand-circle,html[data-home-site] body.home-screen .search-expander>.search-circle{border:2px solid #1bfd9c!important;color:#1bfd9c!important;background:#000!important;box-shadow:0 0 14px #1bfd9c45!important}
+html[data-home-site] body.home-screen .brand[aria-expanded="true"] .brand-circle{box-shadow:0 0 22px #1bfd9c90!important}
+@media (orientation:landscape){html[data-home-site] body.home-screen .world-scene{height:100%!important;min-height:0!important;max-height:none!important}html[data-home-site] body.home-screen .site-header:has(.brand[aria-expanded="true"]){width:auto!important;max-width:65vw}html[data-home-site] body.home-screen .brand-circle,html[data-home-site] body.home-screen .search-expander>.search-circle{min-width:44px;min-height:44px}}
 </style></head>
 <body class="home-screen"><a class="skip" href="#main">Skip to content</a><div class="starfield" aria-hidden="true"></div>
 <header class="site-header"><div class="header-hub"><div class="header-wings" id="header-wings" hidden></div><button class="brand" type="button" aria-label="1AGE menu" aria-expanded="false" aria-controls="header-wings"><span class="brand-circle"><img src="/assets/1age-logo.svg" alt="" width="84" height="84"></span><span class="brand-name">1AGE</span></button></div>
@@ -93,5 +98,5 @@ html[data-home-site][data-touch-layout="landscape"] body.home-screen :is(.living
 <script src="/living-ticker.js?v=ten-dial-001" defer></script>
 </main>
 
-<script src="/homepage-world.js?v=safari-globe-20261210-r2" defer></script><script src="/homepage-home-controls.js?v=studio-menu-20261218" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
+<script src="/homepage-world.js?v=safari-globe-20261210-r2" defer></script><script src="/homepage-home-controls.js?v=studio-logo-20261218" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
 <script src="/world-geo.js?v=city-globe-033" defer></script></body></html>
