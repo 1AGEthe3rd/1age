@@ -261,7 +261,7 @@
   const layer=document.createElement('div');layer.className='world-city-layer';layer.setAttribute('aria-label','Enter a 1AGE World city');scene.append(layer);
   const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.textContent=c.name;a.href=c.url;a.title='Enter '+c.name;a.setAttribute('aria-label',a.title);a.style.cssText='width:auto;height:auto;white-space:nowrap;padding:5px 8px;background:#07140f;color:#baffd8;border:1px solid #35d98b;border-radius:12px;font-size:12px;text-decoration:none';a.addEventListener('click',e=>e.stopPropagation());layer.append(a);return a;});
   const globeStyle=document.createElement('style');
-  globeStyle.textContent='.home-screen .world-scene.globe-expanded .world-globe{width:min(82vw,76vh)!important;height:min(82vw,76vh)!important;max-width:none!important;max-height:none!important;z-index:20!important}.world-scene.globe-expanded .world-city-layer{z-index:21!important}.world-scene.globe-expanded .project-orbit,.world-scene.globe-expanded .dial-selection{visibility:hidden!important;pointer-events:none!important}.world-globe{transition:width .3s ease,height .3s ease}.world-letter{animation:oneage-letter-orbit 12s linear infinite!important;transform-origin:0 0}@keyframes oneage-letter-orbit{from{rotate:0deg}to{rotate:360deg}}@media(prefers-reduced-motion:reduce){.world-letter{animation:none!important}.world-globe{transition:none!important}}';
+  globeStyle.textContent='.home-screen .world-scene.globe-expanded .world-globe{width:min(82vw,76vh)!important;height:min(82vw,76vh)!important;max-width:none!important;max-height:none!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:20!important}.world-scene.globe-expanded .world-city-layer{z-index:21!important}.world-scene.globe-expanded .project-orbit,.world-scene.globe-expanded .dial-selection{visibility:hidden!important;pointer-events:none!important}.world-globe{transition:width .3s ease,height .3s ease}@media(prefers-reduced-motion:reduce){.world-globe{transition:none!important}}';
   document.head.append(globeStyle);
   let expanded=false;
   function expandGlobe(value){expanded=value;scene.classList.toggle('globe-expanded',value);if(value){lon=-100*rad;lat=40*rad;zoom=1;}changed();}
@@ -287,7 +287,7 @@
     const s=Math.sin(lat),c=Math.cos(lat);
     cities.forEach((city,i)=>{const a=city.lat*rad,d=city.lon*rad-lon,x=Math.cos(a)*Math.sin(d),y=Math.sin(a)*c-Math.cos(a)*Math.cos(d)*s,z=Math.sin(a)*s+Math.cos(a)*Math.cos(d)*c;const px=x*zoom,py=y*zoom;pins[i].hidden=!pixels||z<=0||Math.hypot(px,py)>.94;pins[i].style.left=(50+50*px)+'%';pins[i].style.top=(50-50*py)+'%';});
     globe.dataset.globeZoom=zoom.toFixed(3);globe.dataset.globeLatitude=(lat/rad).toFixed(3);globe.dataset.globeLongitude=(lon/rad).toFixed(3);
-    const lettering=globe.querySelector('.world-letter');if(lettering){lettering.hidden=false;lettering.style.visibility='visible';}
+
   }
   function changed(){lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
