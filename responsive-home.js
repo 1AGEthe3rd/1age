@@ -24,9 +24,11 @@
   // Desktop keeps a compact globe and a distinct ten-app navigation ring.
   if(flat&&!portrait&&root.dataset.homeSite==='search'&&root.dataset.touchLayout==='desktop'){
    const side=Math.max(1,Math.min(w,h));
-   const planet=Math.max(24,Math.min(88,side*.13));
-   const diameter=Math.max(32,Math.min(650,side*.81,side-planet-24));
-   const earth=Math.max(16,Math.min(390,side*.46,diameter-planet-32));
+   // Match the founder's desktop reference: large navigation ring, substantial
+   // app buttons, and an Earth approximately 58% of the ring diameter.
+   const planet=Math.max(24,side*.16);
+   const diameter=Math.max(32,Math.min(side*.83,side-planet-8));
+   const earth=Math.max(16,diameter*.58);
    return {planet,orbitW:diameter,orbitH:diameter,earth};
   }
   if(flat&&!portrait){const side=Math.max(1,Math.min(w,h)-16),planet=Math.min(112,side*.18),diameter=side-planet;return {planet,orbitW:diameter,orbitH:diameter,earth:Math.max(1,diameter-planet-12)};}
