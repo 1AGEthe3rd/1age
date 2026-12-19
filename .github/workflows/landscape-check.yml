@@ -1,0 +1,59 @@
+name: Landscape and globe interaction checks
+on:
+  push:
+    branches: [verify/landscape-dial-ticker-20261218]
+    paths: ['.github/workflows/landscape-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual browser geometry and gestures
+        run: |
+          node --check homepage-world.js
+          node --check homepage-home-controls.js
+          node --check responsive-home.js
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium webkit
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/1age-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {webkit,chromium} from 'playwright';
+          for(const engine of [webkit,chromium]){
+            const browser=await engine.launch();
+            try{
+              for(const [width,height] of [[693,320],[667,230],[844,340]]){
+                const context=await browser.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',reducedMotion:'reduce'});
+                await context.addInitScript(()=>{Object.defineProperty(window,'orientation',{value:90});Object.defineProperty(screen,'orientation',{value:{type:'landscape-primary',addEventListener(){}}});});
+                const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+                await p.goto('http://127.0.0.1:8765/');
+                await p.waitForSelector('canvas.globe-texture');
+                await p.waitForFunction(()=>document.querySelector('.world-scene').style.getPropertyValue('--earth')!=='');
+                await p.waitForTimeout(400);
+                const m=await p.evaluate(()=>{const rect=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,v:getComputedStyle(e).visibility,d:getComputedStyle(e).display}};return {mode:document.documentElement.dataset.touchLayout,scene:rect('.world-scene'),orbit:rect('.project-orbit'),planet:rect('.project-planet'),earth:rect('.world-globe'),ticker:rect('.living-ticker'),logo:rect('.ticker-headline img'),count:document.querySelectorAll('.project-planet').length};});
+                console.log('LANDSCAPE',engine.name(),width,height,JSON.stringify(m));
+                assert.equal(m.mode,'landscape');assert.equal(m.count,10);
+                assert.ok(m.orbit.h+m.planet.h>=height*.73,'dial too small');
+                assert.ok(m.ticker.d!=='none'&&m.ticker.v==='visible','ticker not visible');
+                assert.ok(m.logo.h>=28,'ticker logo too small');
+                assert.ok(m.orbit.y-m.planet.h/2>=-2&&m.orbit.b+m.planet.h/2<=m.ticker.y+2,'dial clips or overlaps ticker');
+                const g=p.locator('.world-globe');await g.focus();
+                await p.keyboard.press('ArrowUp');
+                assert.ok(Math.abs(Number(await g.getAttribute('data-globe-latitude')))>2);
+                await p.keyboard.press('+');
+                assert.ok(Number(await g.getAttribute('data-globe-zoom'))>1);
+                assert.equal(await p.locator('.homepage-geography[open]').count(),0);
+                await p.keyboard.press('0');
+                assert.equal(await g.getAttribute('data-globe-zoom'),'1.000');
+                assert.deepEqual(errors,[]);
+                await context.close();
+              }
+            }finally{await browser.close()}
+          }
+          JS
