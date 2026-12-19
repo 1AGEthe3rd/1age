@@ -251,7 +251,7 @@
   layout();
   // One continuous orthographic globe. All gestures change this same camera.
   const texture=document.querySelector('.globe-texture');
-  const cities=[{label:'Portland, OR',name:'Portland · HQ1',lat:45.5152,lon:-122.6784,url:'https://1age.world/geography/world/?region=rose'},{label:'Washington, DC',name:'Washington, D.C. · HQ2',lat:38.9072,lon:-77.0369,url:'https://1age.world/geography/world/?region=dc'}];
+  const cities=[{label:'Portland, OR',name:'Portland · HQ1',lat:45.5152,lon:-122.6784,url:'https://1age.space/hq1/'},{label:'Washington, DC',name:'Washington, D.C. · HQ2',lat:38.9072,lon:-77.0369,url:'https://1age.space/hq2/'}];
   const layer=document.createElement('div');layer.className='world-city-layer';layer.setAttribute('aria-label','Enter a 1AGE World city');scene.append(layer);
   const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.href=c.url;a.title='Enter '+c.name;a.setAttribute('aria-label',a.title);const label=document.createElement('span');
     label.textContent=c.label;
