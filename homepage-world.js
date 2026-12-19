@@ -259,9 +259,9 @@
   const texture=document.querySelector('.globe-texture');
   const cities=[{name:'Portland · HQ1',lat:45.5152,lon:-122.6784,url:'https://1age.world/geography/world/?region=rose'},{name:'Washington, D.C. · HQ2',lat:38.86717,lon:-76.98844,url:'https://1age.world/geography/world/?region=dc'}];
   const layer=document.createElement('div');layer.className='world-city-layer';layer.setAttribute('aria-label','Enter a 1AGE World city');scene.append(layer);
-  const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.href=c.url;a.title='Enter '+c.name;a.setAttribute('aria-label',a.title);layer.append(a);return a;});
+  const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.href=c.url;a.title='Enter '+c.name;a.dataset.city=c.name;a.setAttribute('aria-label',a.title);layer.append(a);return a;});
   const PI=Math.PI,TAU=PI*2,rad=PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v%TAU)+TAU)%TAU;
-  let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=performance.now(),lastFrame=0;
+  let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=performance.now(),lastFrame=0,idleLon=lon,active=false;
   const n=384,half=n/2,canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.className='globe-texture';canvas.style.cssText='background-image:none;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d',{alpha:false}),source=document.createElement('canvas'),sc=source.getContext('2d',{willReadFrequently:true});
   let pixels=null,output=ctx?.createImageData(n,n),rays=null,rayZoom=0;
@@ -271,26 +271,28 @@
   function coordinates(x,y){const z=Math.sqrt(Math.max(0,1-x*x-y*y)),s=Math.sin(lat),c=Math.cos(lat);return {lat:Math.asin(clamp(y*c+z*s,-1,1)),lon:lon+Math.atan2(x,z*c-y*s)};}
   function render(){
     if(!pixels||!output)return;
-    if(rayZoom!==zoom||!rays){rayZoom=zoom;rays=new Float32Array(n*n*3);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*3,a=(x+.5-half)/(half*zoom),b=(half-y-.5)/(half*zoom);rays[i]=a;rays[i+1]=b;rays[i+2]=a*a+b*b<=1?Math.sqrt(Math.max(0,1-a*a-b*b)):-1;}}
+    if(rayZoom!==1||!rays){rayZoom=1;rays=new Float32Array(n*n*3);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*3,a=(x+.5-half)/half,b=(half-y-.5)/half;rays[i]=a;rays[i+1]=b;rays[i+2]=a*a+b*b<=1?Math.sqrt(Math.max(0,1-a*a-b*b)):-1;}}
     const s=Math.sin(lat),c=Math.cos(lat),w=source.width,h=source.height,b=output.data;
     for(let i=0,j=0;i<b.length;i+=4,j+=3){const x=rays[j],y=rays[j+1],z=rays[j+2];if(z<0){b[i]=b[i+1]=b[i+2]=0;b[i+3]=255;continue;}const a=Math.asin(clamp(y*c+z*s,-1,1)),l=lon+Math.atan2(x,z*c-y*s);const u=Math.floor(w*wrap(l+PI)/TAU)%w,v=clamp(Math.floor(h*(.5-a/PI)),0,h-1),p=(v*w+u)*4;b[i]=pixels[p];b[i+1]=pixels[p+1];b[i+2]=pixels[p+2];b[i+3]=255;}ctx.putImageData(output,0,0);
   }
   function sync(){
     const rect=globe.getBoundingClientRect(),parent=scene.getBoundingClientRect();Object.assign(layer.style,{left:(rect.left-parent.left)+'px',top:(rect.top-parent.top)+'px',width:rect.width+'px',height:rect.height+'px'});
     const s=Math.sin(lat),c=Math.cos(lat);
-    cities.forEach((city,i)=>{const a=city.lat*rad,d=city.lon*rad-lon,x=Math.cos(a)*Math.sin(d),y=Math.sin(a)*c-Math.cos(a)*Math.cos(d)*s,z=Math.sin(a)*s+Math.cos(a)*Math.cos(d)*c;const px=x*zoom,py=y*zoom;pins[i].hidden=!pixels||z<=0||Math.hypot(px,py)>.94;pins[i].style.left=(50+50*px)+'%';pins[i].style.top=(50-50*py)+'%';});
+    cities.forEach((city,i)=>{const a=city.lat*rad,d=city.lon*rad-lon,x=Math.cos(a)*Math.sin(d),y=Math.sin(a)*c-Math.cos(a)*Math.cos(d)*s,z=Math.sin(a)*s+Math.cos(a)*Math.cos(d)*c;const px=x,py=y;pins[i].hidden=!pixels||z<=0||Math.hypot(px,py)>.94;pins[i].style.left=(50+50*px)+'%';pins[i].style.top=(50-50*py)+'%';});
     globe.dataset.globeZoom=zoom.toFixed(3);globe.dataset.globeLatitude=(lat/rad).toFixed(3);globe.dataset.globeLongitude=(lon/rad).toFixed(3);
     const lettering=globe.querySelector('.world-letter');if(lettering){lettering.hidden=zoom>1.02;lettering.style.visibility=zoom>1.02?'hidden':'';}
   }
   function changed(){lastInput=performance.now();dirty=true;sync();}
-  window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
-  function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;if(next>zoom&&Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect(),nx=(x-r.left-r.width/2)/(r.width/2*zoom),ny=(r.top+r.height/2-y)/(r.height/2*zoom);if(nx*nx+ny*ny<.97){const p=coordinates(nx,ny),f=1-zoom/next;lon+=Math.atan2(Math.sin(p.lon-lon),Math.cos(p.lon-lon))*f;lat=clamp(lat+(p.lat-lat)*f,-PI/2+.001,PI/2-.001);}}zoom=next;lon=wrap(lon);changed();}
+  function resetGlobe(){active=false;zoom=1;lat=0;lon=idleLon;globe.style.scale='';scene.classList.remove('globe-gesture');changed();}
+  window.addEventListener('1age-globe-gesture-end',resetGlobe);
+  window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);active=true;scene.classList.add('globe-gesture');changed();});
+  function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,2);if(next===zoom)return;if(next>zoom&&Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect(),nx=(x-r.left-r.width/2)/(r.width/2*zoom),ny=(r.top+r.height/2-y)/(r.height/2*zoom);if(nx*nx+ny*ny<.97){const p=coordinates(nx,ny),f=1-zoom/next;lon+=Math.atan2(Math.sin(p.lon-lon),Math.cos(p.lon-lon))*f;lat=clamp(lat+(p.lat-lat)*f,-PI/2+.001,PI/2-.001);}}zoom=next;lon=wrap(lon);active=true;globe.style.scale=String(zoom);scene.classList.add('globe-gesture');changed();}
   window.addEventListener('1age-world-zoom',e=>{const d=e.detail;if(d)setZoom(d.factor,d.x,d.y);});
   for(const type of ['pointerdown','pointermove','pointerup','click'])layer.addEventListener(type,e=>e.stopPropagation());
   function wheel(e){e.preventDefault();e.stopPropagation();setZoom(Math.exp(clamp(-e.deltaY*.002,-.5,.5)),e.clientX,e.clientY);}
   globe.addEventListener('wheel',wheel,{passive:false});layer.addEventListener('wheel',wheel,{passive:false});
   globe.addEventListener('dblclick',e=>{e.preventDefault();setZoom(1.5,e.clientX,e.clientY);});
   globe.addEventListener('keydown',e=>{if(['+','=','-','_','0'].includes(e.key)){e.preventDefault();setZoom(e.key==='0'?1/zoom:e.key==='-'||e.key==='_'?1/1.35:1.35);}});
-  function tick(now){const delta=lastFrame?Math.min(100,now-lastFrame):0;if(!document.hidden&&now-lastFrame>=65){lastFrame=now;if(!reduced.matches&&zoom===1&&now-lastInput>2500&&!layer.matches(':hover,:focus-within')){lon=wrap(lon+delta*TAU/120000);dirty=true;}if(dirty){render();sync();dirty=false;}}requestAnimationFrame(tick);}
+  function tick(now){const delta=lastFrame?Math.min(100,now-lastFrame):0;if(!document.hidden&&now-lastFrame>=65){lastFrame=now;if(!reduced.matches){idleLon=wrap(idleLon+delta*TAU/120000);if(!active&&now-lastInput>150){lon=idleLon;dirty=true;}}if(active&&now-lastInput>1800)resetGlobe();if(dirty){render();sync();dirty=false;}}requestAnimationFrame(tick);}
   new ResizeObserver(()=>{dirty=true;sync();}).observe(globe);sync();requestAnimationFrame(tick);
 })();
