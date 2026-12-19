@@ -6,3 +6,7 @@
 .world-city-pin:focus-visible{outline:2px solid white}
 .world-city-zoom{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;pointer-events:auto}
 .world-city-zoom button{background:#031009df;color:white;border:1px solid #42785f;border-radius:6px;font:18px/1 system-ui;width:30px;height:28px;cursor:pointer}
+
+.globe-gesture .project-orbit,.globe-gesture .dial-selection,.globe-gesture .world-letter,.globe-gesture .world-entry{visibility:hidden!important;pointer-events:none!important}
+.globe-gesture .world-globe{z-index:11}
+.globe-gesture .world-city-pin::after{content:attr(data-city);position:absolute;left:18px;top:50%;transform:translateY(-50%);white-space:nowrap;color:white;font:600 12px system-ui;text-shadow:0 1px 3px black,0 0 5px black;pointer-events:none}
