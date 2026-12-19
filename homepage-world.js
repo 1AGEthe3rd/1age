@@ -14,7 +14,7 @@
   const projectStrip = document.querySelector('.project-strip');
   const projectButtons = [...document.querySelectorAll('[data-project]')];
   const step = Math.PI * 2 / planets.length;
-  let angle = 0, targetAngle = 0, gesture = null, moved = false, open = true;
+  let angle = 0, targetAngle = 0, gesture = null, moved = false, open = false;
   let selected = -1, animation = 0, hasTurned = false;
 
   const touchPointers=new Set();
@@ -169,7 +169,7 @@
     track.scrollBy({left:Number(button.dataset.previewStep) * (card.getBoundingClientRect().width + gap), behavior:reduced.matches?'instant':'smooth'});
   }));
   projectButtons.forEach(button => button.addEventListener('click', () => {
-    open=true;orbit.hidden=false;globe.setAttribute('aria-expanded','true');
+    setOrbitOpen(true);
     document.querySelectorAll('[data-rotate]').forEach(arrow => {arrow.disabled=false;});
     const index = Number(button.dataset.project);
     hasTurned = true;
@@ -223,12 +223,14 @@
       projectStrip.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'center'});
       projectStrip.focus({preventScroll:true});
     } else {
-      open=true;orbit.hidden=false;globe.setAttribute('aria-expanded','true');
+      setOrbitOpen(true);
       document.querySelectorAll('[data-rotate]').forEach(arrow => {arrow.disabled=false;});
       orbit.focus({preventScroll:true});
     }
   });
-  function setOrbitOpen(value){open=value;orbit.hidden=!open;if(dialSelection)dialSelection.hidden=!open;globe.setAttribute('aria-expanded',String(open));if(open){hasTurned=true;requestAnimationFrame(layout);}}
+  function setOrbitOpen(value){
+    if(value)globe.classList.remove('enlarged');
+    open=value;orbit.hidden=!open;if(dialSelection)dialSelection.hidden=!open;globe.setAttribute('aria-expanded',String(open));if(open){hasTurned=true;requestAnimationFrame(layout);}}
   function syncOrbitMode(){
     resetOrbitInput();
     setOrbitOpen(open);
@@ -258,7 +260,7 @@
     a.append(label);
     layer.append(a);return a;});
   const PI=Math.PI,TAU=PI*2,rad=PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v%TAU)+TAU)%TAU;
-  let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=performance.now(),lastFrame=0;
+  let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=-Infinity,lastFrame=0;
   const n=384,half=n/2,canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.className='globe-texture';canvas.style.cssText='background-image:none;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d',{alpha:false}),source=document.createElement('canvas'),sc=source.getContext('2d',{willReadFrequently:true});
   let pixels=null,output=ctx?.createImageData(n,n),rays=null,rayZoom=0;
@@ -274,7 +276,7 @@
     for(let i=0,j=0;i<b.length;i+=4,j+=3){const x=rays[j],y=rays[j+1],z=rays[j+2];if(z<0){b[i]=b[i+1]=b[i+2]=0;b[i+3]=255;continue;}const a=Math.asin(clamp(y*c+z*s,-1,1)),l=lon+Math.atan2(x,z*c-y*s);const u=Math.floor(w*wrap(l)/TAU)%w,v=clamp(Math.floor(h*(.5-a/PI)),0,h-1),p=(v*w+u)*4;b[i]=pixels[p];b[i+1]=pixels[p+1];b[i+2]=pixels[p+2];b[i+3]=255;}ctx.putImageData(output,0,0);
   }
   // The dial controls physical size independently of the map camera.
-  new MutationObserver(sync).observe(globe,{attributes:true,attributeFilter:['aria-expanded']});
+  new MutationObserver(sync).observe(globe,{attributes:true,attributeFilter:['aria-expanded','class']});
   function sync(){
     const rect=globe.getBoundingClientRect(),parent=scene.getBoundingClientRect();
     Object.assign(layer.style,{left:(rect.left-parent.left)+'px',top:(rect.top-parent.top)+'px',width:rect.width+'px',height:rect.height+'px'});
@@ -311,6 +313,7 @@
     // Original world.js spherical lettering, driven by the surface camera.
     const lettering=globe.querySelector('.world-letter');
     if(!lettering)return;
+    lettering.hidden=zoom>1;
     if(!lettering.children.length){
       lettering.textContent='';
       for(const char of '1AGE WORLD'){
@@ -329,7 +332,12 @@
   }
   function changed(){lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
-  function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;if(next>zoom&&Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect(),nx=(x-r.left-r.width/2)/(r.width/2*zoom),ny=(r.top+r.height/2-y)/(r.height/2*zoom);if(nx*nx+ny*ny<.97){const p=coordinates(nx,ny),f=1-zoom/next;lon+=Math.atan2(Math.sin(p.lon-lon),Math.cos(p.lon-lon))*f;lat=clamp(lat+(p.lat-lat)*f,-PI/2+.001,PI/2-.001);}}zoom=next;lon=wrap(lon);changed();}
+  function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;
+    if(next>zoom&&!globe.classList.contains('enlarged')){
+      globe.classList.add('enlarged');
+      setOrbitOpen(false);
+    }
+    if(next>zoom&&Number.isFinite(x)&&Number.isFinite(y)){const r=globe.getBoundingClientRect(),nx=(x-r.left-r.width/2)/(r.width/2*zoom),ny=(r.top+r.height/2-y)/(r.height/2*zoom);if(nx*nx+ny*ny<.97){const p=coordinates(nx,ny),f=1-zoom/next;lon+=Math.atan2(Math.sin(p.lon-lon),Math.cos(p.lon-lon))*f;lat=clamp(lat+(p.lat-lat)*f,-PI/2+.001,PI/2-.001);}}zoom=next;lon=wrap(lon);changed();}
   window.addEventListener('1age-world-zoom',e=>{const d=e.detail;if(d)setZoom(d.factor,d.x,d.y);});
   for(const type of ['pointerdown','pointermove','pointerup','click'])layer.addEventListener(type,e=>e.stopPropagation());
   function wheel(e){e.preventDefault();e.stopPropagation();setZoom(Math.exp(clamp(-e.deltaY*.002,-.5,.5)),e.clientX,e.clientY);}
