@@ -72,9 +72,28 @@
    }
    positions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType==='touch'){touches.add(e.pointerId);hover=false;}globe.setPointerCapture(e.pointerId);if(positions.size>1){drag=null;multi=true;dragged=true;pinchDistance=0;pinch(e);scene.classList.remove('globe-pressed');reset();return;}multi=false;dragged=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};});
  globe.addEventListener('pointermove',e=>{if(!positions.has(e.pointerId))return;positions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(positions.size>1){pinch(e);return;}if(!drag||drag.id!==e.pointerId||multi)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)dragged=true;if(dragged){reset();window.dispatchEvent(new CustomEvent('1age-world-turn',{detail:{x:-(e.clientX-drag.x)/Math.max(1,globe.clientWidth),y:(e.clientY-drag.y)/Math.max(1,globe.clientHeight)}}));}drag.x=e.clientX;drag.y=e.clientY;});
- function release(e){positions.delete(e.pointerId);touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;pinchDistance=0;scene.classList.remove('globe-pressed');}
+ let idleTimer;
+ function scheduleGlobeReturn(){
+   clearTimeout(idleTimer);
+   if(positions.size||!globe.classList.contains('enlarged'))return;
+   idleTimer=setTimeout(()=>{
+     if(positions.size||!globe.classList.contains('enlarged'))return;
+     globe.classList.remove('enlarged');
+     reset();
+     window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:true}));
+   },5000);
+ }
+ for(const type of ['1age-world-turn','1age-world-zoom','1age-globe-activated']){
+   window.addEventListener(type,scheduleGlobeReturn);
+ }
+ for(const target of [globe,scene.querySelector('.world-city-layer')]){
+   target?.addEventListener('wheel',scheduleGlobeReturn,{passive:true});
+ }
+ globe.addEventListener('keydown',scheduleGlobeReturn);
+ globe.addEventListener('dblclick',scheduleGlobeReturn);
+ function release(e){positions.delete(e.pointerId);touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;pinchDistance=0;scene.classList.remove('globe-pressed');scheduleGlobeReturn();}
  globe.addEventListener('pointerup',release);globe.addEventListener('pointercancel',e=>{release(e);multi=true;});globe.addEventListener('lostpointercapture',release);
- function resetGlobeInput(){const ids=[...positions.keys()];positions.clear();touches.clear();drag=null;pinchDistance=0;dragged=false;multi=false;for(const id of ids)if(globe.hasPointerCapture(id))globe.releasePointerCapture(id);scene.classList.remove('globe-pressed');}
+ function resetGlobeInput(){const ids=[...positions.keys()];positions.clear();scheduleGlobeReturn();touches.clear();drag=null;pinchDistance=0;dragged=false;multi=false;for(const id of ids)if(globe.hasPointerCapture(id))globe.releasePointerCapture(id);scene.classList.remove('globe-pressed');}
  window.addEventListener('orientationchange',resetGlobeInput);window.addEventListener('blur',resetGlobeInput);window.addEventListener('pagehide',resetGlobeInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetGlobeInput();});
  globe.addEventListener('click',e=>{
    if(dragged||multi){dragged=false;return;}
