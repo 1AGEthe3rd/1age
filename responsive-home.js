@@ -21,6 +21,14 @@
  function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth='flat';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
+  // Desktop keeps a compact globe and a distinct ten-app navigation ring.
+  if(flat&&!portrait&&root.dataset.homeSite==='search'&&root.dataset.touchLayout==='desktop'){
+   const side=Math.max(1,Math.min(w,h));
+   const planet=Math.max(24,Math.min(88,side*.13));
+   const diameter=Math.max(32,Math.min(650,side*.81,side-planet-24));
+   const earth=Math.max(16,Math.min(390,side*.46,diameter-planet-32));
+   return {planet,orbitW:diameter,orbitH:diameter,earth};
+  }
   if(flat&&!portrait){const side=Math.max(1,Math.min(w,h)-16),planet=Math.min(112,side*.18),diameter=side-planet;return {planet,orbitW:diameter,orbitH:diameter,earth:Math.max(1,diameter-planet-12)};}
   if(flat){const p=clamp(Math.min(w*.13,h*.15),30,100),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
   const p=clamp(Math.min(w*.075,h*.17),44,98);
