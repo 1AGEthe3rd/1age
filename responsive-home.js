@@ -32,8 +32,8 @@
    return {planet,orbitW:diameter,orbitH:diameter,earth};
   }
   if(flat&&!portrait&&root.dataset.homeSite==='search'&&root.dataset.touchLayout==='landscape'){
-   const side=Math.max(1,Math.min(w,h)),planet=Math.max(18,Math.min(88,side*.19)),diameter=Math.max(24,side-planet-8);
-   return {planet,orbitW:diameter,orbitH:diameter,earth:Math.max(16,diameter*.63)};
+   const side=Math.max(1,Math.min(w,h)),planet=Math.max(18,Math.min(96,side*.19)),diameter=Math.max(24,side-planet-4);
+   return {planet,orbitW:diameter,orbitH:diameter,earth:Math.max(16,diameter*.74)};
   }
   if(flat&&!portrait){const side=Math.max(1,Math.min(w,h)-16),planet=Math.min(112,side*.18),diameter=side-planet;return {planet,orbitW:diameter,orbitH:diameter,earth:Math.max(1,diameter-planet-12)};}
   if(flat){const p=clamp(Math.min(w*.13,h*.15),30,100),d=Math.max(80,Math.min(w-p-24,h-p-55));return {planet:p,orbitW:d,orbitH:d,earth:Math.min(d-p-18,w*.58)};}
