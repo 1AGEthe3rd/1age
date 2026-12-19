@@ -14,7 +14,7 @@
   ticker.hidden=suppressed;
   ticker.inert=suppressed;
   if(suppressed)ticker.style.setProperty('display','none','important');
-  else ticker.style.removeProperty('display');
+  else if(document.documentElement.dataset.touchLayout==='landscape'){ticker.style.setProperty('display','block','important');ticker.style.setProperty('visibility','visible','important');ticker.style.setProperty('pointer-events','auto','important');}else{ticker.style.removeProperty('display');ticker.style.removeProperty('visibility');ticker.style.removeProperty('pointer-events');}
  }
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('focusin',sync);
