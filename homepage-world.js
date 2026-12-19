@@ -16,6 +16,40 @@
   const step = Math.PI * 2 / planets.length;
   let angle = 0, targetAngle = 0, gesture = null, moved = false, open = true;
   let selected = -1, animation = 0, hasTurned = false;
+
+  // Shared branded launch transition for the dial. Cross-origin readiness is
+  // not observable here; never report 100% before the destination is ready.
+  let launchOverlay, launchTimer, launchReset;
+  function clearLaunch(){
+    clearInterval(launchTimer);clearTimeout(launchReset);
+    launchOverlay?.remove();launchOverlay=null;
+  }
+  function launchApp(link){
+    if(launchOverlay)return;
+    const url=new URL(link.href,location.href);
+    if(!/^https?:$/.test(url.protocol)){location.assign(link.href);return;}
+    const slug=url.pathname.match(/\/(?:home|apps)\/([^/]+)/)?.[1];
+    const host=url.hostname.match(/^1age\.(.+)$/)?.[1];
+    const name=(slug||(host&&host!=='com'?host:null)||link.querySelector('span')?.textContent||'World').replace(/^1AGE\s+/i,'').toUpperCase();
+    const panel=document.createElement('div');
+    panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
+    panel.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font:600 18px system-ui,sans-serif;';
+    panel.innerHTML='<div style="width:min(72vw,320px);display:flex;flex-direction:column;align-items:center;gap:18px"><img src="/assets/1age-logo.svg" alt="1AGE" style="width:100px;height:100px;object-fit:contain"><div data-launch-name style="letter-spacing:.12em"></div><div role="progressbar" aria-label="Estimated launch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width:100%;height:5px;background:#252525;border-radius:8px;overflow:hidden"><div data-launch-fill style="width:0%;height:100%;background:#39ff14"></div></div><div data-launch-percent>0%</div></div>';
+    panel.querySelector('[data-launch-name]').textContent=name;
+    document.body.append(panel);launchOverlay=panel;
+    let progress=0;
+    launchTimer=setInterval(()=>{progress=Math.min(95,progress+Math.max(1,Math.ceil((95-progress)*.08)));panel.querySelector('[data-launch-fill]').style.width=progress+'%';panel.querySelector('[data-launch-percent]').textContent=progress+'%';panel.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(progress));},180);
+    launchReset=setTimeout(clearLaunch,20000);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>location.assign(url.href)));
+  }
+  window.addEventListener('pageshow',clearLaunch);
+  document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a.world-entry,a.world-native-link');
+    if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    if(!/^https?:$/.test(new URL(link.href,location.href).protocol))return;
+    event.preventDefault();launchApp(link);
+  });
+
   const touchPointers=new Set();
   let suppressOrbitClick=false;
   function showPreview(index) {
@@ -127,7 +161,7 @@
     const link = gesture.link; gesture = null;
     suppressOrbitClick=true;
     if (scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
-    if (!moved && link && !link.dataset.held) window.location.assign(link.href);
+    if (!moved && link && !link.dataset.held) launchApp(link);
     else if (moved) showPreview(nearestIndex(angle));
   });
   function cancel() { const id=gesture?.id;gesture = null; moved = true; targetAngle = angle;if(id!==undefined&&scene.hasPointerCapture(id))scene.releasePointerCapture(id); }
@@ -155,7 +189,7 @@
   orbit.addEventListener('click', event => {
     if(event.detail>0&&suppressOrbitClick){event.preventDefault();suppressOrbitClick=false;return;}
     const link=event.target?.closest('.project-planet');
-    if(link){event.preventDefault();if(!link.dataset.held)window.location.assign(link.href);}
+    if(link){event.preventDefault();if(!link.dataset.held)launchApp(link);}
   });
   window.addEventListener('1age-orbit-step',e=>snap(e.detail));
   orbit.addEventListener('keydown', event => {
