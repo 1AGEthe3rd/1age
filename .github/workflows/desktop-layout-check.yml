@@ -1,0 +1,57 @@
+name: Desktop homepage layout verification
+on:
+  push:
+    branches: [verify/desktop-globe-proportions-20261218]
+    paths: ['.github/workflows/desktop-layout-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Desktop browser checks and screenshots
+        run: |
+          node --check responsive-home.js
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/1age-server.log 2>&1 &
+          mkdir -p /tmp/desktop-review
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch();
+          try{
+            for(const [width,height] of [[1920,1080],[1440,900],[1366,768],[1024,600]]){
+              const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+              const errors=[];p.on('pageerror',e=>errors.push(e.message));
+              await p.goto('http://127.0.0.1:8765/');
+              await p.waitForFunction(()=>document.querySelector('.world-scene').style.getPropertyValue('--earth')!=='');
+              await p.waitForTimeout(300);
+              const box=await p.evaluate(()=>{
+                const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
+                return {mode:document.documentElement.dataset.touchLayout,earth:rect('.world-globe'),orbit:rect('.project-orbit'),scene:rect('.world-scene'),planet:rect('.project-planet'),count:document.querySelectorAll('.project-planet').length};
+              });
+              console.log('DESKTOP_LAYOUT',width,height,JSON.stringify(box));
+              assert.equal(box.mode,'desktop');assert.equal(box.count,10);
+              assert.ok(box.earth.w<=391&&box.earth.w<=height*.47);
+              assert.ok(Math.abs(box.earth.w-box.earth.h)<2);
+              assert.ok(Math.abs(box.orbit.w-box.orbit.h)<2);
+              assert.ok(box.orbit.w-box.earth.w-box.planet.w>=30);
+              const planets=await p.locator('.project-planet').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,right:r.right,bottom:r.bottom};}));
+              for(const q of planets)assert.ok(q.x>=0&&q.y>=65&&q.right<=width&&q.bottom<=height-60,JSON.stringify(q));
+              await p.screenshot({path:'/tmp/desktop-review/'+width+'x'+height+'.png'});
+              assert.deepEqual(errors,[]);
+              await p.close();
+            }
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-review
+          path: /tmp/desktop-review
