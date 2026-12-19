@@ -9,7 +9,8 @@
  function sync(){
   const body=document.body;
   const editing=Boolean(document.activeElement?.matches?.('input,textarea,[contenteditable="true"]'));
-  const suppressed=!activated||orbit.hidden||editing||['search-open','results-open','information-open'].some(c=>body.classList.contains(c));
+  const visible=activated||document.documentElement.dataset.touchLayout==='landscape';
+  const suppressed=!visible||orbit.hidden||editing||['search-open','results-open','information-open'].some(c=>body.classList.contains(c));
   ticker.hidden=suppressed;
   ticker.inert=suppressed;
   if(suppressed)ticker.style.setProperty('display','none','important');
@@ -22,6 +23,7 @@
  window.addEventListener('1age-globe-activated',()=>{activated=!orbit.hidden;sync();});
  new MutationObserver(sync).observe(orbit,{attributes:true,attributeFilter:['hidden']});
  window.addEventListener('pageshow',sync);
+ window.addEventListener('1age-layout-change',sync);
  window.addEventListener('1age-home-restored',sync);
  sync();
 })();
