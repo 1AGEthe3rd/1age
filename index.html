@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=circular-dial-20261218"></script>
+<script src="/responsive-home.js?v=desktop-proportions-20261218-r1"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE</title><meta name="description" content="Search across blockchains with 1AGE, a Solana-based infrastructure project connecting blockchain discovery and independently useful applications."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE">
@@ -42,7 +42,15 @@ html[data-home-site] body.home-screen .dial-selection{display:none!important}
 html[data-home-site] body.home-screen .brand .brand-circle,html[data-home-site] body.home-screen .search-expander>.search-circle{border:2px solid #1bfd9c!important;color:#1bfd9c!important;background:#000!important;box-shadow:0 0 14px #1bfd9c45!important}
 html[data-home-site] body.home-screen .brand[aria-expanded="true"] .brand-circle{box-shadow:0 0 22px #1bfd9c90!important}
 @media (orientation:landscape){html[data-home-site] body.home-screen .world-scene{height:100%!important;min-height:0!important;max-height:none!important}html[data-home-site] body.home-screen .site-header:has(.brand[aria-expanded="true"]){width:auto!important;max-width:65vw}html[data-home-site] body.home-screen .brand-circle,html[data-home-site] body.home-screen .search-expander>.search-circle{min-width:44px;min-height:44px}}
-</style></head>
+
+/* Desktop composition: reserve dedicated header/footer space; never fill the viewport with Earth. */
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen:not(.results-open):not(.information-open) #main .universe{inset:88px 24px 78px!important}
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen > .living-ticker:not([hidden]){visibility:visible!important;display:block!important;position:fixed!important;inset:auto max(24px,calc((100vw - 680px)/2)) 14px!important;transform:none!important;width:auto!important;max-width:680px!important;padding:0!important;box-sizing:border-box!important;pointer-events:auto!important}
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen > .living-ticker .ticker-summary{min-height:44px;padding:6px 12px;overflow:hidden}
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen > .living-ticker .ticker-window{overflow:hidden;min-width:0}
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen:is(.search-open,.results-open,.information-open) > .living-ticker{display:none!important;visibility:hidden!important}
+html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen .world-entry{top:calc(50% + var(--earth)*.27)!important}
+</style><link rel="stylesheet" href="/world-geo.css?v=city-globe-033"></head>
 <body class="home-screen"><a class="skip" href="#main">Skip to content</a><div class="starfield" aria-hidden="true"></div>
 <header class="site-header"><div class="header-hub"><div class="header-wings" id="header-wings" hidden></div><button class="brand" type="button" aria-label="1AGE menu" aria-expanded="false" aria-controls="header-wings"><span class="brand-circle"><img src="/assets/1age-logo.svg" alt="" width="84" height="84"></span><span class="brand-name">1AGE</span></button></div>
 </header>
