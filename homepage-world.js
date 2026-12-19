@@ -229,19 +229,13 @@
     }
   });
   function setOrbitOpen(value){open=value;orbit.hidden=!open;if(dialSelection)dialSelection.hidden=!open;globe.setAttribute('aria-expanded',String(open));if(open){hasTurned=true;requestAnimationFrame(layout);}}
-  let lastMode=null;
   function syncOrbitMode(){
     resetOrbitInput();
-    const mode=document.documentElement.dataset.touchLayout;
-    // Start collapsed only on a fresh portrait arrival; keep an already visible dial
-    // available when the user turns the device instead of unexpectedly hiding it.
-    const visible=mode!=='portrait'||(lastMode!==null&&open);
-    lastMode=mode;
-    setOrbitOpen(visible);
+    setOrbitOpen(open);
     layout();
-    if(visible)requestAnimationFrame(()=>{window.OneAGEHomeLayout.fit(scene);layout();requestAnimationFrame(layout);});
+    if(open)requestAnimationFrame(()=>{window.OneAGEHomeLayout.fit(scene);layout();requestAnimationFrame(layout);});
   }
-  window.addEventListener('1age-orbit-visibility',event=>{if(document.documentElement.dataset.touchLayout==='portrait')setOrbitOpen(event.detail);});
+  window.addEventListener('1age-orbit-visibility',event=>setOrbitOpen(event.detail));
   window.addEventListener('1age-layout-change',syncOrbitMode);
   syncOrbitMode();
   new ResizeObserver(layout).observe(orbit);
@@ -257,9 +251,12 @@
   layout();
   // One continuous orthographic globe. All gestures change this same camera.
   const texture=document.querySelector('.globe-texture');
-  const cities=[{name:'Portland · HQ1',lat:45.5152,lon:-122.6784,url:'https://1age.world/geography/world/?region=rose'},{name:'Washington, D.C. · HQ2',lat:38.86717,lon:-76.98844,url:'https://1age.world/geography/world/?region=dc'}];
+  const cities=[{label:'Portland, OR',name:'Portland · HQ1',lat:45.5152,lon:-122.6784,url:'https://1age.world/geography/world/?region=rose'},{label:'Washington, DC',name:'Washington, D.C. · HQ2',lat:38.9072,lon:-77.0369,url:'https://1age.world/geography/world/?region=dc'}];
   const layer=document.createElement('div');layer.className='world-city-layer';layer.setAttribute('aria-label','Enter a 1AGE World city');scene.append(layer);
-  const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.href=c.url;a.title='Enter '+c.name;a.setAttribute('aria-label',a.title);layer.append(a);return a;});
+  const pins=cities.map(c=>{const a=document.createElement('a');a.className='world-city-pin';a.href=c.url;a.title='Enter '+c.name;a.setAttribute('aria-label',a.title);const label=document.createElement('span');
+    label.textContent=c.label;
+    a.append(label);
+    layer.append(a);return a;});
   const PI=Math.PI,TAU=PI*2,rad=PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v%TAU)+TAU)%TAU;
   let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=performance.now(),lastFrame=0;
   const n=384,half=n/2,canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.className='globe-texture';canvas.style.cssText='background-image:none;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
@@ -273,14 +270,62 @@
     if(!pixels||!output)return;
     if(rayZoom!==zoom||!rays){rayZoom=zoom;rays=new Float32Array(n*n*3);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*3,a=(x+.5-half)/(half*zoom),b=(half-y-.5)/(half*zoom);rays[i]=a;rays[i+1]=b;rays[i+2]=a*a+b*b<=1?Math.sqrt(Math.max(0,1-a*a-b*b)):-1;}}
     const s=Math.sin(lat),c=Math.cos(lat),w=source.width,h=source.height,b=output.data;
-    for(let i=0,j=0;i<b.length;i+=4,j+=3){const x=rays[j],y=rays[j+1],z=rays[j+2];if(z<0){b[i]=b[i+1]=b[i+2]=0;b[i+3]=255;continue;}const a=Math.asin(clamp(y*c+z*s,-1,1)),l=lon+Math.atan2(x,z*c-y*s);const u=Math.floor(w*wrap(l+PI)/TAU)%w,v=clamp(Math.floor(h*(.5-a/PI)),0,h-1),p=(v*w+u)*4;b[i]=pixels[p];b[i+1]=pixels[p+1];b[i+2]=pixels[p+2];b[i+3]=255;}ctx.putImageData(output,0,0);
+    // world-surface.png starts at Greenwich and runs eastward.
+    for(let i=0,j=0;i<b.length;i+=4,j+=3){const x=rays[j],y=rays[j+1],z=rays[j+2];if(z<0){b[i]=b[i+1]=b[i+2]=0;b[i+3]=255;continue;}const a=Math.asin(clamp(y*c+z*s,-1,1)),l=lon+Math.atan2(x,z*c-y*s);const u=Math.floor(w*wrap(l)/TAU)%w,v=clamp(Math.floor(h*(.5-a/PI)),0,h-1),p=(v*w+u)*4;b[i]=pixels[p];b[i+1]=pixels[p+1];b[i+2]=pixels[p+2];b[i+3]=255;}ctx.putImageData(output,0,0);
   }
+  // The dial controls physical size independently of the map camera.
+  new MutationObserver(sync).observe(globe,{attributes:true,attributeFilter:['aria-expanded']});
   function sync(){
-    const rect=globe.getBoundingClientRect(),parent=scene.getBoundingClientRect();Object.assign(layer.style,{left:(rect.left-parent.left)+'px',top:(rect.top-parent.top)+'px',width:rect.width+'px',height:rect.height+'px'});
-    const s=Math.sin(lat),c=Math.cos(lat);
-    cities.forEach((city,i)=>{const a=city.lat*rad,d=city.lon*rad-lon,x=Math.cos(a)*Math.sin(d),y=Math.sin(a)*c-Math.cos(a)*Math.cos(d)*s,z=Math.sin(a)*s+Math.cos(a)*Math.cos(d)*c;const px=x*zoom,py=y*zoom;pins[i].hidden=!pixels||z<=0||Math.hypot(px,py)>.94;pins[i].style.left=(50+50*px)+'%';pins[i].style.top=(50-50*py)+'%';});
+    const rect=globe.getBoundingClientRect(),parent=scene.getBoundingClientRect();
+    Object.assign(layer.style,{left:(rect.left-parent.left)+'px',top:(rect.top-parent.top)+'px',width:rect.width+'px',height:rect.height+'px'});
+    const s=Math.sin(lat),c=Math.cos(lat),radius=rect.width/2;
+    let previous;
+    cities.forEach((city,i)=>{
+      const a=city.lat*rad,d=city.lon*rad-lon;
+      const px=Math.cos(a)*Math.sin(d)*zoom;
+      const py=(Math.sin(a)*c-Math.cos(a)*Math.cos(d)*s)*zoom;
+      const depth=Math.sin(a)*s+Math.cos(a)*Math.cos(d)*c;
+      const pin=pins[i],label=pin.firstChild;
+      pin.hidden=!pixels||depth<=0||Math.hypot(px,py)>.94;
+      pin.style.left=(50+50*px)+'%';
+      pin.style.top=(50-50*py)+'%';
+      label.hidden=zoom<=1.05;
+      if(pin.hidden||label.hidden)return;
+      label.style.opacity=clamp((zoom-1.05)/.45,0,1);
+      const limit=radius-label.offsetWidth/2;
+      const x=clamp(px*radius,-limit,limit);
+      label.style.left=(14+x-px*radius)+'px';
+      const below=py>0;
+      label.style.top=below?'21px':'auto';
+      label.style.bottom=below?'auto':'21px';
+      // Stagger nearby labels on small screens without moving their pins.
+      const box=label.getBoundingClientRect();
+      if(previous && box.left<previous.right+2 && box.right>previous.left-2 &&
+         box.top<previous.bottom+2 && box.bottom>previous.top-2){
+        if(below)label.style.top=(23+previous.bottom-box.top)+'px';
+        else label.style.bottom=(23+box.bottom-previous.top)+'px';
+      }
+      previous=box;
+    });
     globe.dataset.globeZoom=zoom.toFixed(3);globe.dataset.globeLatitude=(lat/rad).toFixed(3);globe.dataset.globeLongitude=(lon/rad).toFixed(3);
-    const lettering=globe.querySelector('.world-letter');if(lettering){lettering.hidden=zoom>1.02;lettering.style.visibility=zoom>1.02?'hidden':'';}
+    // Original world.js spherical lettering, driven by the surface camera.
+    const lettering=globe.querySelector('.world-letter');
+    if(!lettering)return;
+    if(!lettering.children.length){
+      lettering.textContent='';
+      for(const char of '1AGE WORLD'){
+        const span=document.createElement('b');
+        span.textContent=char===' '?'\u00a0':char;
+        lettering.appendChild(span);
+      }
+    }
+    const turn=(lon+100*rad)/TAU;
+    const r=globe.clientWidth*.46*zoom;
+    [...lettering.children].forEach((letter,i)=>{
+      const phase=-turn*Math.PI*2+(i-4.5)*.18,depth=Math.cos(phase);
+      letter.style.transform=`translate(-50%,-50%) translateX(${Math.sin(phase)*r}px) translateY(${depth*s*r}px) scale(${zoom}) scaleX(${Math.max(.04,depth)})`;
+      letter.style.opacity=depth*c>.04?'1':'0';
+    });
   }
   function changed(){lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
