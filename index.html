@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=desktop-reference-20261218-r2"></script>
+<script src="/responsive-home.js?v=landscape-fit-20261218-r4"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE</title><meta name="description" content="Search across blockchains with 1AGE, a Solana-based infrastructure project connecting blockchain discovery and independently useful applications."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE">
@@ -50,6 +50,17 @@ html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen > .l
 html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen > .living-ticker .ticker-window{overflow:hidden;min-width:0}
 html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen:is(.search-open,.results-open,.information-open) > .living-ticker{display:none!important;visibility:hidden!important}
 html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen .world-entry{top:calc(50% + var(--earth)*.27)!important}
+
+/* Landscape phone: the center dial owns the available vertical stage. */
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .universe{inset:4px 0 40px!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;align-items:stretch!important;overflow:visible!important}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .world-scene{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen .world-scene :is(.world-globe,.project-orbit,.project-planet){min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important}
+html[data-home-site="search"][data-touch-layout="landscape"]{--home-corner:clamp(38px,13dvh,56px);--home-stick:clamp(44px,21dvh,72px)}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ticker-positioned > .living-ticker:not([hidden]){display:block!important;visibility:visible!important;position:fixed!important;inset:auto max(80px,calc((100vw - 500px)/2)) 3px!important;transform:none!important;width:auto!important;max-width:500px!important;margin:0 auto!important;padding:0!important;pointer-events:auto!important;box-sizing:border-box!important;z-index:34!important}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen > .living-ticker .ticker-summary{min-height:32px!important;padding:0 6px!important;overflow:hidden}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen > .living-ticker .ticker-headline{font-size:14px!important;line-height:1.2}
+html[data-home-site="search"] body.home-screen > .living-ticker .ticker-headline img{width:clamp(28px,3.2vmin,40px)!important;height:clamp(28px,3.2vmin,40px)!important;object-fit:contain!important;flex:none!important}
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen > .living-ticker[hidden],html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:is(.search-open,.results-open,.information-open) > .living-ticker{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style><link rel="stylesheet" href="/world-geo.css?v=city-globe-033"></head>
 <body class="home-screen"><a class="skip" href="#main">Skip to content</a><div class="starfield" aria-hidden="true"></div>
 <header class="site-header"><div class="header-hub"><div class="header-wings" id="header-wings" hidden></div><button class="brand" type="button" aria-label="1AGE menu" aria-expanded="false" aria-controls="header-wings"><span class="brand-circle"><img src="/assets/1age-logo.svg" alt="" width="84" height="84"></span><span class="brand-name">1AGE</span></button></div>
@@ -102,8 +113,8 @@ html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen .wor
 
 <script src="/app-home.js?v=world-entry-001" defer></script>
 <script src="/search-toggle.js?v=closed-search-011" defer></script>
-<script src="/homepage-ticker-layout.js?v=globe-reveal-002" defer></script>
-<script src="/living-ticker.js?v=matched-accent-20261218" defer></script>
+<script src="/homepage-ticker-layout.js?v=landscape-visible-20261218-r4" defer></script>
+<script src="/living-ticker.js?v=larger-logo-20261218-r4" defer></script>
 </main>
 
 <script src="/homepage-world.js?v=continuous-globe-20261218-r3" defer></script><script src="/homepage-home-controls.js?v=continuous-globe-20261218-r3" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
