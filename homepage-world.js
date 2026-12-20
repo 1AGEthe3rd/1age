@@ -30,7 +30,7 @@
       else planet.removeAttribute('aria-current');
     });
     const planet = planets[index];
-    const url=new URL(planet.href,location.href);const slug = url.pathname.match(/\/(?:home|apps)\/([^/]+)/)?.[1] || (url.hostname.startsWith('1age.')&&url.hostname!=='1age.com'?url.hostname.slice(5):document.body.dataset.homeApp);
+    const url=new URL(planet.href,location.href);const slug = planet.dataset.app || url.pathname.match(/\/(?:home|apps)\/([^/]+)/)?.[1] || (url.hostname.startsWith('1age.')&&url.hostname!=='1age.com'?url.hostname.slice(5):document.body.dataset.homeApp);
     window.dispatchEvent(new CustomEvent('1age-project-selected', {detail:{slug, name:planet.querySelector('span')?.textContent || '1AGE', accent:planet.style.getPropertyValue('--accent')}}));
   }
   function nearestIndex(value) {
