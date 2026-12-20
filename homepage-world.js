@@ -260,6 +260,8 @@
     a.append(label);
     layer.append(a);return a;});
   const PI=Math.PI,TAU=PI*2,rad=PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v%TAU)+TAU)%TAU;
+  let touching=false;
+  function idle(now){return !touching && zoom===1 && now-lastInput>2500;}
   let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=-Infinity,lastFrame=0;
   const n=384,half=n/2,canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.className='globe-texture';canvas.style.cssText='background-image:none;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d',{alpha:false}),source=document.createElement('canvas'),sc=source.getContext('2d',{willReadFrequently:true});
@@ -313,7 +315,7 @@
     // Original world.js spherical lettering, driven by the surface camera.
     const lettering=globe.querySelector('.world-letter');
     if(!lettering)return;
-    lettering.hidden=zoom>1;
+    lettering.hidden=!idle(performance.now());
     if(!lettering.children.length){
       lettering.textContent='';
       for(const char of '1AGE WORLD'){
@@ -330,6 +332,10 @@
       letter.style.opacity=depth*c>.04?'1':'0';
     });
   }
+  globe.addEventListener('1age-globe-contact',event=>{
+    touching=event.detail;
+    changed();
+  });
   function changed(){lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
   function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;
@@ -351,6 +357,21 @@
     sync();
   });
   globe.addEventListener('keydown',e=>{if(['+','=','-','_','0'].includes(e.key)){e.preventDefault();setZoom(e.key==='0'?1/zoom:e.key==='-'||e.key==='_'?1/1.35:1.35);}});
-  function tick(now){const delta=lastFrame?Math.min(100,now-lastFrame):0;if(!document.hidden&&now-lastFrame>=65){lastFrame=now;if(!reduced.matches&&zoom===1&&now-lastInput>2500&&!layer.matches(':hover,:focus-within')){lon=wrap(lon+delta*TAU/120000);dirty=true;}if(dirty){render();sync();dirty=false;}}requestAnimationFrame(tick);}
+  function tick(now){
+    const delta=lastFrame?Math.min(100,now-lastFrame):0;
+    if(!document.hidden&&now-lastFrame>=65){
+      lastFrame=now;
+      if(idle(now)){
+        if(!reduced.matches&&!layer.matches(':hover,:focus-within')){
+          lon=wrap(lon+delta*TAU/120000);
+          dirty=true;
+        }
+        // Restore the title even when automatic rotation is disabled.
+        if(!dirty&&globe.querySelector('.world-letter')?.hidden)sync();
+      }
+      if(dirty){render();sync();dirty=false;}
+    }
+    requestAnimationFrame(tick);
+  }
   new ResizeObserver(()=>{dirty=true;sync();}).observe(globe);sync();requestAnimationFrame(tick);
 })();

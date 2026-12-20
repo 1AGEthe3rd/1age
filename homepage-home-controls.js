@@ -63,6 +63,7 @@
  const positions=new Map();let pinchDistance=0, dialWasOpen=false;
  function pinch(e){const [a,b]=positions.values();if(!a||!b)return;const distance=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDistance>0&&distance>0)window.dispatchEvent(new CustomEvent('1age-world-zoom',{detail:{factor:distance/pinchDistance,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}));pinchDistance=distance;}
  globe.addEventListener('pointerdown',e=>{if(e.button!==0)return;
+   if(!positions.size)globe.dispatchEvent(new CustomEvent('1age-globe-contact',{detail:true}));
    // Opening on press changes aria-expanded before the click arrives.
    if(!positions.size)dialWasOpen=globe.getAttribute('aria-expanded')==='true';
    if(!dialWasOpen&&!positions.size&&!globe.classList.contains('enlarged')){
@@ -88,9 +89,9 @@
    target?.addEventListener('wheel',scheduleGlobeReturn,{passive:true});
  }
  globe.addEventListener('keydown',scheduleGlobeReturn);
- function release(e){positions.delete(e.pointerId);touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;pinchDistance=0;scene.classList.remove('globe-pressed');scheduleGlobeReturn();}
+ function release(e){if(positions.delete(e.pointerId)&&!positions.size)globe.dispatchEvent(new CustomEvent('1age-globe-contact',{detail:false}));touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;pinchDistance=0;scene.classList.remove('globe-pressed');scheduleGlobeReturn();}
  globe.addEventListener('pointerup',release);globe.addEventListener('pointercancel',e=>{release(e);multi=true;});globe.addEventListener('lostpointercapture',release);
- function resetGlobeInput(){const ids=[...positions.keys()];positions.clear();scheduleGlobeReturn();touches.clear();drag=null;pinchDistance=0;dragged=false;multi=false;for(const id of ids)if(globe.hasPointerCapture(id))globe.releasePointerCapture(id);scene.classList.remove('globe-pressed');}
+ function resetGlobeInput(){const ids=[...positions.keys()];positions.clear();if(ids.length)globe.dispatchEvent(new CustomEvent('1age-globe-contact',{detail:false}));scheduleGlobeReturn();touches.clear();drag=null;pinchDistance=0;dragged=false;multi=false;for(const id of ids)if(globe.hasPointerCapture(id))globe.releasePointerCapture(id);scene.classList.remove('globe-pressed');}
  window.addEventListener('orientationchange',resetGlobeInput);window.addEventListener('blur',resetGlobeInput);window.addEventListener('pagehide',resetGlobeInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetGlobeInput();});
  globe.addEventListener('click',e=>{
    if(dragged||multi){dragged=false;return;}
