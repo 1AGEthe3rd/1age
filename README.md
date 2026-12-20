@@ -14,20 +14,46 @@ Solana is our infrastructure foundation. Our platforms are designed to serve peo
 
 ---
 
+## Platforms and public access
+
+1AGE James — Founder of 1AGE.
+
+1AGETHE3RD Virtual Studio
+
+Blockchain is our industry. Solana is our foundation. 3D is our medium. 1AGETHE3RD is our studio.
+
+1AGE World is an open-world metaverse connecting the digital and physical worlds within a unified global economy.
+
+- **1AGE Page** — Digital identity
+- **1AGE Space** — Property and spaces
+- **1AGE Games** — Gaming
+- **1AGE Exchange** — Financial platform
+- **1AGE Cash** — Ecosystem utility currency
+- **1AGE Quest** — Quests and experiences
+- **1AGE Design** — Creation and design
+- **1AGE Plus** — Membership
+- **1AGE App** — Application distribution
+- **1AGE Store** — Official storefront
+- **1AGE Shop** — Global marketplace
+- **1AGE Blog** — Publishing
+- **1AGE Work** — Global workforce
+- **1AGE Forum** — Community discussions
+- **1AGE World** — Open-world metaverse
+
+Basic public access should never require $1AGE. Each platform serves its own purpose. 1AGE Cash provides account-based ecosystem utility and is separate from $1AGE. The platform is based on Solana with a broader multichain vision.
+
 ## Current Status
 
 🚧 Active Development
 
 This repository contains the public 1AGE website: search, cosmic globe navigation
-and linked ecosystem pages. The homepage ends at the orbit controls. Browser tab
-identity uses the 1AGE favicon and 1AGE page title.
+and linked ecosystem pages. The homepage uses the 1AGE favicon and official infrastructure title.
 
 Preview locally with `python3 -m http.server 8000 --bind 127.0.0.1`, then open
 http://127.0.0.1:8000 on that computer. The public deployment uses the existing
 GitHub Pages main branch and 1age.com domain, when configured in repository settings.
 
-Enter 1AGEWorld opens the installed desktop through its oneage: link handler.
-Full browser 3D and Plus payments remain in development.
+[1AGE World](https://1age.world/) offers a browser entry. The installed desktop also supports the oneage: link handler. Plus payments remain in development.
 
 ---
 
@@ -56,4 +82,4 @@ publication requirements, limits, recovery and current integration gaps.
 
 ---
 
-Built by **1AGEthe3rd**
+Built by **1AGETHE3RD Virtual Studio**
