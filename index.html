@@ -14,6 +14,7 @@ html[data-home-site="search"][data-touch-layout="portrait"] :is(.console-control
  html[data-home-site="search"] :is(.console-controls,.stick,.oneage-stick,[data-stick],[data-rotate]) {display:none!important;visibility:hidden!important;pointer-events:none!important}
 }
 </style><link rel="stylesheet" href="/search-results-flat.css?v=workspace-004"><style id="ten-planet-dial">
+html[data-main-dial="ten"] body.home-screen .world-globe[aria-expanded="true"] ~ .world-entry{visibility:visible;pointer-events:auto}
 html[data-main-dial="ten"] .home-screen .project-planet>span{display:none!important;}
 html[data-main-dial="ten"] .home-screen .dial-selection{position:absolute;z-index:12;left:50%;top:max(0px,calc(50% - max(var(--earth), calc(var(--orbit-height) + var(--ui-planet-size)))*.5 - 28px));transform:translateX(-50%);font-size:clamp(15px,2.5vmin,21px);font-weight:600;line-height:22px;color:#fff;white-space:nowrap;pointer-events:none;}
 html[data-main-dial="ten"] .home-screen .dial-selection[hidden],html[data-main-dial="ten"] .home-screen:is(.results-open,.information-open,.search-open) .dial-selection{display:none!important;}
