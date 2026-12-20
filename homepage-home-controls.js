@@ -10,8 +10,14 @@
   {name:'NNB',fullName:'No Name Besuto',url:'https://nonamebesuto.com/',image:'/assets/studio-besuto.svg'},
   {name:'NLC',fullName:'NorthLeftChef',url:'https://northleftchef.com/',image:'/assets/studio-northleftchef.svg'},
  ];
- let holdTimer,blockRelease=false;
- function cancelHold(){clearTimeout(holdTimer);}
+ let holdTimer,heldPointer=null,blockRelease=false;
+ function cancelHold(){clearTimeout(holdTimer);heldPointer=null;}
+ // End the hold even if the finger lifts outside the icon.
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  window.addEventListener(type,e=>{
+   if(e.pointerId===heldPointer)cancelHold();
+  },true);
+ }
  window.addEventListener('blur',cancelHold);
  function bindStudio(node){
   node.style.cssText='-webkit-touch-callout:none;-webkit-user-select:none;user-select:none';
@@ -25,8 +31,11 @@
   node.addEventListener('pointerdown',e=>{
    cancelHold();
    if(e.button!==0||!e.isPrimary)return;
+   heldPointer=e.pointerId;
+   node.setPointerCapture(heldPointer);
    x=e.clientX;y=e.clientY;
    holdTimer=setTimeout(()=>{
+    if(!node.isConnected||group!=='main'||heldPointer!==e.pointerId||!node.hasPointerCapture(e.pointerId))return;
     blockRelease=true;
     header('studio');
    },500);
@@ -34,7 +43,7 @@
   node.addEventListener('pointermove',e=>{
    if(Math.hypot(e.clientX-x,e.clientY-y)>8)cancelHold();
   });
-  for(const type of ['pointerup','pointercancel','pointerleave','lostpointercapture'])node.addEventListener(type,cancelHold);
+  node.addEventListener('pointerleave',cancelHold);
  }
  function header(next){
   cancelHold();
