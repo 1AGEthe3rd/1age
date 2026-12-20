@@ -333,7 +333,7 @@
   function changed(){lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
   function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;
-    if(next>zoom&&!globe.classList.contains('enlarged')){
+    if(!globe.classList.contains('enlarged')){
       globe.classList.add('enlarged');
       setOrbitOpen(false);
     }
