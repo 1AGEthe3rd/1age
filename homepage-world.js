@@ -230,7 +230,8 @@
   });
   function setOrbitOpen(value){
     if(value)globe.classList.remove('enlarged');
-    open=value;orbit.hidden=!open;if(dialSelection)dialSelection.hidden=!open;globe.setAttribute('aria-expanded',String(open));if(open){hasTurned=true;requestAnimationFrame(layout);}}
+    const opening=value&&!open;
+    open=value;orbit.hidden=!open;if(dialSelection)dialSelection.hidden=!open;globe.setAttribute('aria-expanded',String(open));if(open){hasTurned=true;requestAnimationFrame(layout);}if(opening&&mainDial)changed();}
   function syncOrbitMode(){
     resetOrbitInput();
     setOrbitOpen(open);
@@ -261,7 +262,8 @@
     layer.append(a);return a;});
   const PI=Math.PI,TAU=PI*2,rad=PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v%TAU)+TAU)%TAU;
   let touching=false;
-  function idle(now){return !touching && zoom===1 && now-lastInput>2500;}
+  const mainDial=document.documentElement.dataset.mainDial==='ten';
+  function idle(now){return !touching && !(mainDial&&open) && zoom===1 && now-lastInput>(mainDial?5000:2500);}
   let lon=-100*rad,lat=0,zoom=1,dirty=true,lastInput=-Infinity,lastFrame=0;
   const n=384,half=n/2,canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.className='globe-texture';canvas.style.cssText='background-image:none;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d',{alpha:false}),source=document.createElement('canvas'),sc=source.getContext('2d',{willReadFrequently:true});

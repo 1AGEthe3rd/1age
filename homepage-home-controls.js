@@ -116,16 +116,28 @@
    }
    positions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType==='touch'){touches.add(e.pointerId);hover=false;}globe.setPointerCapture(e.pointerId);if(positions.size>1){drag=null;multi=true;dragged=true;pinchDistance=0;pinch(e);scene.classList.remove('globe-pressed');reset();return;}multi=false;dragged=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};});
  globe.addEventListener('pointermove',e=>{if(!positions.has(e.pointerId))return;positions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(positions.size>1){pinch(e);return;}if(!drag||drag.id!==e.pointerId||multi)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)dragged=true;if(dragged){reset();window.dispatchEvent(new CustomEvent('1age-world-turn',{detail:{x:-(e.clientX-drag.x)/Math.max(1,globe.clientWidth),y:(e.clientY-drag.y)/Math.max(1,globe.clientHeight)}}));}drag.x=e.clientX;drag.y=e.clientY;});
+ const mainDial=document.documentElement.dataset.mainDial==='ten';
+ const dialOpen=()=>mainDial&&globe.getAttribute('aria-expanded')==='true';
  let idleTimer;
  function scheduleGlobeReturn(){
    clearTimeout(idleTimer);
-   if(positions.size||!globe.classList.contains('enlarged'))return;
+   if(positions.size||(!dialOpen()&&!globe.classList.contains('enlarged')))return;
    idleTimer=setTimeout(()=>{
-     if(positions.size||!globe.classList.contains('enlarged'))return;
+     if(positions.size)return;
      globe.classList.remove('enlarged');
+     hover=false;
      reset();
-     window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:true}));
+     window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:!mainDial}));
+     if(mainDial)window.dispatchEvent(new Event('1age-globe-activated'));
    },5000);
+ }
+ if(mainDial){
+   new MutationObserver(scheduleGlobeReturn).observe(globe,{attributes:true,attributeFilter:['aria-expanded']});
+   scene.addEventListener('pointerdown',()=>clearTimeout(idleTimer),true);
+   for(const type of ['pointerup','pointercancel','lostpointercapture','keydown','focusin']){
+     scene.addEventListener(type,scheduleGlobeReturn,true);
+   }
+   window.addEventListener('1age-orbit-step',scheduleGlobeReturn);
  }
  for(const type of ['1age-world-turn','1age-world-zoom','1age-globe-activated']){
    window.addEventListener(type,scheduleGlobeReturn);
