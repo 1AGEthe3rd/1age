@@ -126,6 +126,21 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ti
 
 <script src="/homepage-world.js?v=globe-040" defer></script><script src="/homepage-home-controls.js?v=studio-044" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
 <script>
-(()=>{let ctx,last=-Infinity;document.addEventListener('click',e=>{if(!e.isTrusted)return;const target=e.target instanceof Element?e.target.closest('button,a[href],[role="button"],summary'):null;if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('[inert]'))return;const now=performance.now();if(now-last<45)return;last=now;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=ctx||new Audio();const play=()=>{if(ctx.state!=='running'||document.hidden)return;const t=ctx.currentTime;for(const [freq,end,delay,volume] of [[520,330,0,.045],[1040,1560,.025,.025]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t+delay);o.frequency.exponentialRampToValueAtTime(end,t+delay+.075);g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(volume,t+delay+.008);g.gain.exponentialRampToValueAtTime(.0001,t+delay+.11);o.connect(g);g.connect(ctx.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(t+delay);o.stop(t+delay+.12);}};if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});}catch{}},true);window.addEventListener('pagehide',()=>{if(ctx&&ctx.state!=='closed')ctx.suspend().catch(()=>{});});})();
+(()=>{let ctx,last=-Infinity;document.addEventListener('click',e=>{if(!e.isTrusted)return;const target=e.target instanceof Element?e.target.closest('button,a[href],[role="button"],summary'):null;if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('[inert]'))return;const now=performance.now();if(now-last<45)return;last=now;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=ctx||new Audio();const play=()=>{if(ctx.state!=='running'||document.hidden)return;
+  const t=ctx.currentTime;
+  const tone=ctx.createOscillator(),level=ctx.createGain();
+  tone.type='sine';
+  tone.frequency.setValueAtTime(440,t);
+  tone.frequency.exponentialRampToValueAtTime(370,t+.085);
+  level.gain.setValueAtTime(0,t);
+  level.gain.linearRampToValueAtTime(.014,t+.012);
+  level.gain.exponentialRampToValueAtTime(.0001,t+.115);
+  level.gain.linearRampToValueAtTime(0,t+.125);
+  tone.connect(level);
+  level.connect(ctx.destination);
+  tone.onended=()=>{tone.disconnect();level.disconnect();};
+  tone.start(t);
+  tone.stop(t+.13);
+};if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});}catch{}},true);window.addEventListener('pagehide',()=>{if(ctx&&ctx.state!=='closed')ctx.suspend().catch(()=>{});});})();
 </script>
 </body></html>
