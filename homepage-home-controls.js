@@ -7,7 +7,7 @@
  const studioLogo='https://1agethe3rd.com/assets/1agethe3rd-logo.png';
  const extraApps=[{name:'Studio',image:studioLogo,action:()=>header('studio')}];
  const studioLinks=[
-  {name:'Besuto',fullName:'No Name Besuto',url:'https://nonamebesuto.com/',image:'/assets/studio-besuto.svg'},
+  {name:'NNB',fullName:'No Name Besuto',url:'https://nonamebesuto.com/',image:'/assets/studio-besuto.svg'},
   {name:'NLC',fullName:'NorthLeftChef',url:'https://northleftchef.com/',image:'/assets/studio-northleftchef.svg'},
   {name:'Studio',fullName:'1AGETHE3RD Studio',url:'https://1agethe3rd.com/',image:studioLogo}
  ];
