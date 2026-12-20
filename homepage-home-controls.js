@@ -57,13 +57,15 @@
  const entry=$('.world-entry');
  let highlight=false,hover=false,drag=null,dragged=false,multi=false;const touches=new Set();
  globe.insertAdjacentHTML('beforeend','<span class="world-letter" aria-hidden="true">1AGE World</span>');
- function sync(){scene.classList.toggle('globe-selected',highlight);scene.classList.toggle('globe-hover',hover);globe.setAttribute('aria-pressed',String(highlight));globe.setAttribute('aria-label','1AGE World. Drag in any direction; pinch or scroll to zoom; press to show the rotating dial and Enter.');}
+ function sync(){scene.classList.toggle('globe-selected',highlight);scene.classList.toggle('globe-hover',hover);globe.setAttribute('aria-pressed',String(highlight));globe.setAttribute('aria-label','1AGE World. Drag in any direction; pinch or scroll to zoom; press to toggle the rotating dial and Enter.');}
  function reset(){highlight=false;sync();}
  for(const node of [globe,entry]){node.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;sync();}});node.addEventListener('pointerleave',e=>{if(!e.relatedTarget?.closest('.world-globe,.world-entry')){hover=false;sync();}});}
- const positions=new Map();let pinchDistance=0;
+ const positions=new Map();let pinchDistance=0, dialWasOpen=false;
  function pinch(e){const [a,b]=positions.values();if(!a||!b)return;const distance=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDistance>0&&distance>0)window.dispatchEvent(new CustomEvent('1age-world-zoom',{detail:{factor:distance/pinchDistance,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}));pinchDistance=distance;}
  globe.addEventListener('pointerdown',e=>{if(e.button!==0)return;
-   if(!positions.size&&!globe.classList.contains('enlarged')){
+   // Opening on press changes aria-expanded before the click arrives.
+   if(!positions.size)dialWasOpen=globe.getAttribute('aria-expanded')==='true';
+   if(!dialWasOpen&&!positions.size&&!globe.classList.contains('enlarged')){
      window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:true}));
    }
    positions.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType==='touch'){touches.add(e.pointerId);hover=false;}globe.setPointerCapture(e.pointerId);if(positions.size>1){drag=null;multi=true;dragged=true;pinchDistance=0;pinch(e);scene.classList.remove('globe-pressed');reset();return;}multi=false;dragged=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};});
@@ -86,16 +88,16 @@
    target?.addEventListener('wheel',scheduleGlobeReturn,{passive:true});
  }
  globe.addEventListener('keydown',scheduleGlobeReturn);
- globe.addEventListener('dblclick',scheduleGlobeReturn);
  function release(e){positions.delete(e.pointerId);touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;pinchDistance=0;scene.classList.remove('globe-pressed');scheduleGlobeReturn();}
  globe.addEventListener('pointerup',release);globe.addEventListener('pointercancel',e=>{release(e);multi=true;});globe.addEventListener('lostpointercapture',release);
  function resetGlobeInput(){const ids=[...positions.keys()];positions.clear();scheduleGlobeReturn();touches.clear();drag=null;pinchDistance=0;dragged=false;multi=false;for(const id of ids)if(globe.hasPointerCapture(id))globe.releasePointerCapture(id);scene.classList.remove('globe-pressed');}
  window.addEventListener('orientationchange',resetGlobeInput);window.addEventListener('blur',resetGlobeInput);window.addEventListener('pagehide',resetGlobeInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetGlobeInput();});
  globe.addEventListener('click',e=>{
    if(dragged||multi){dragged=false;return;}
-   highlight=true;
+   highlight=e.detail===0?globe.getAttribute('aria-expanded')!=='true':!dialWasOpen;
+   if(!highlight)hover=false;
    sync();
-   window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:true}));
+   window.dispatchEvent(new CustomEvent('1age-orbit-visibility',{detail:highlight}));
    window.dispatchEvent(new Event('1age-globe-activated'));});
  globe.addEventListener('keydown',e=>{const d={ArrowLeft:{x:-.04},ArrowRight:{x:.04},ArrowUp:{y:-.04},ArrowDown:{y:.04}}[e.key];if(!d)return;e.preventDefault();reset();window.dispatchEvent(new CustomEvent('1age-world-turn',{detail:d}));});
  function fit(){
