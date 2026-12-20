@@ -1,18 +1,16 @@
 # 1AGE
 
-**Blockchain search. Solana-based infrastructure.**
+**Blockchain infrastructure for 1 unified global economy.**
 
-Discover.
-Build.
-Grow.
+Two worlds. 1 economy.
 
 ---
 
 ## Mission
 
-1AGE is a blockchain search engine and connected application ecosystem for all blockchains. Solana is its infrastructure foundation; its search and applications have a multichain scope.
+1AGE is a blockchain project building infrastructure for a unified global economy, connecting the digital and physical worlds.
 
-Our goal is to organize projects, opportunities, communities, tools, games, and builders into one accessible ecosystem.
+Solana is our infrastructure foundation. Our platforms are designed to serve people across blockchain ecosystems.
 
 ---
 
