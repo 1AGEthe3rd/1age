@@ -336,7 +336,7 @@
     touching=event.detail;
     changed();
   });
-  function changed(){lastInput=performance.now();dirty=true;sync();}
+  function changed(){scene.removeAttribute("data-auto-rotating");lastInput=performance.now();dirty=true;sync();}
   window.addEventListener('1age-world-turn',e=>{const d=e.detail;if(typeof d==='number')lon+=d*TAU/zoom;else if(d){lon+=(Number(d.x)||0)*TAU/zoom;lat=clamp(lat+(Number(d.y)||0)*PI/zoom,-PI/2+.001,PI/2-.001);}lon=wrap(lon);changed();});
   function setZoom(factor,x,y){if(!Number.isFinite(factor)||factor<=0)return;const next=clamp(zoom*factor,1,16);if(next===zoom)return;
     if(!globe.classList.contains('enlarged')){
@@ -349,7 +349,7 @@
   function wheel(e){e.preventDefault();e.stopPropagation();setZoom(Math.exp(clamp(-e.deltaY*.002,-.5,.5)),e.clientX,e.clientY);}
   globe.addEventListener('wheel',wheel,{passive:false});layer.addEventListener('wheel',wheel,{passive:false});
   window.addEventListener('1age-globe-activated',()=>{
-    if(globe.getAttribute('aria-expanded')==='true')return;
+    if(globe.getAttribute('aria-expanded')==='true'){changed();return;}
     zoom=1;
     lat=0;
     lastInput=-Infinity;
@@ -361,8 +361,10 @@
     const delta=lastFrame?Math.min(100,now-lastFrame):0;
     if(!document.hidden&&now-lastFrame>=65){
       lastFrame=now;
+      const rotating=idle(now)&&!reduced.matches&&!layer.matches(':hover,:focus-within');
+      scene.toggleAttribute('data-auto-rotating',rotating);
       if(idle(now)){
-        if(!reduced.matches&&!layer.matches(':hover,:focus-within')){
+        if(rotating){
           lon=wrap(lon+delta*TAU/120000);
           dirty=true;
         }

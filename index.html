@@ -15,6 +15,7 @@ html[data-home-site="search"][data-touch-layout="portrait"] :is(.console-control
 }
 </style><link rel="stylesheet" href="/search-results-flat.css?v=workspace-004"><style id="ten-planet-dial">
 html[data-main-dial="ten"] body.home-screen .world-globe[aria-expanded="true"] ~ .world-entry{visibility:visible;pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){html[data-main-dial="ten"] body.home-screen .world-scene[data-auto-rotating] .world-entry:not(:focus-visible){visibility:hidden;pointer-events:none}}
 html[data-main-dial="ten"] .home-screen .project-planet>span{display:none!important;}
 html[data-main-dial="ten"] .home-screen .dial-selection{position:absolute;z-index:12;left:50%;top:max(0px,calc(50% - max(var(--earth), calc(var(--orbit-height) + var(--ui-planet-size)))*.5 - 28px));transform:translateX(-50%);font-size:clamp(15px,2.5vmin,21px);font-weight:600;line-height:22px;color:#fff;white-space:nowrap;pointer-events:none;}
 html[data-main-dial="ten"] .home-screen .dial-selection[hidden],html[data-main-dial="ten"] .home-screen:is(.results-open,.information-open,.search-open) .dial-selection{display:none!important;}
@@ -129,7 +130,7 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ti
 <script src="/living-ticker.js?v=ticker-045" defer></script>
 </main>
 
-<script src="/homepage-world.js?v=entries-046" defer></script><script src="/homepage-home-controls.js?v=studio-044" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
+<script src="/homepage-world.js?v=enter-idle-047" defer></script><script src="/homepage-home-controls.js?v=studio-044" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
 <script>
 (()=>{let ctx,last=-Infinity;document.addEventListener('click',e=>{if(!e.isTrusted)return;const target=e.target instanceof Element?e.target.closest('button,a[href],[role="button"],summary'):null;if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('[inert]'))return;const now=performance.now();if(now-last<45)return;last=now;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=ctx||new Audio();const play=()=>{if(ctx.state!=='running'||document.hidden)return;
   const t=ctx.currentTime;
