@@ -1,6 +1,6 @@
 import {contextualActions} from './context-actions.mjs';
 const page=document.querySelector('.project-planet[data-slot="0"]');
-const plus=document.querySelector('.project-planet[data-app="plus"]');
+const plusURL='https://1age.plus/?src=home';
 const origin='https://1age.page';
 const api='https://page-identity-api-staging.up.railway.app/api/plus/';
 function metric(event){
@@ -9,10 +9,9 @@ function metric(event){
  headers:{'Content-Type':'application/json'},body:JSON.stringify({event,source:'home'})}).catch(()=>{});
 }
 metric('visit');
-document.addEventListener('pointerup',e=>{
- if(document.elementFromPoint(e.clientX,e.clientY)?.closest('.project-planet')===plus)metric('plus_menu');
+document.addEventListener('click',event=>{
+ if(event.target.closest('.header-planet')?.href===plusURL)metric('plus_menu');
 },true);
-plus.addEventListener('keydown',e=>{if(e.key==='Enter')metric('plus_menu');});
 let status,resolve,accountWindow,expires;
 const account=origin+'/identity/plus.html?surface=page';
 function openAccount(register){
@@ -61,7 +60,7 @@ contextualActions(page,async()=>{
   {label:status?.handle?'Account':'Register',action:()=>status?.handle?location.assign(account):openAccount(true)},
   {label:'Profile',href:'https://1age.world/?entry=page&utility=profile'},
   {label:'Character',href:'https://1age.world/?entry=page&utility=character'},
-  {label:status?.active?'Plus · Active':status?.handle?'Plus · Inactive':'Manage Plus',href:plus.href,action:()=>metric('plus_menu')},
+  {label:status?.active?'Plus · Active':status?.handle?'Plus · Inactive':'Manage Plus',href:plusURL,action:()=>metric('plus_menu')},
   {label:'Close',action:()=>page.focus()}
  ];
 });

@@ -54,7 +54,7 @@
   wings.classList.add('header-slider');wings.setAttribute('role','navigation');wings.setAttribute('aria-label','1AGE menu');
   wings.hidden=next==='closed';wings.replaceChildren();brand.setAttribute('aria-expanded',String(next!=='closed'));
   if(next==='closed'){if(restoreFocus)brand.focus({preventScroll:true});return;}
-  const items=next==='studio'?studioLinks:next==='social'?[{name:'Back',symbol:'‹',action:()=>header('main')},...socials]:[studio,{name:'Social',art:paths.social,action:()=>header('social')}];
+  const items=next==='studio'?studioLinks:next==='social'?[{name:'Back',symbol:'‹',action:()=>header('main')},...socials]:[studio,{name:'Plus',fullName:'1AGE Plus',url:'https://1age.plus/?src=home',art:'<path d="M32 10v44M10 32h44"/>'},{name:'Social',art:paths.social,action:()=>header('social')}];
   const track=document.createElement('div');track.className='header-slider-track';track.tabIndex=0;track.setAttribute('aria-label','Slide menu horizontally');wings.append(track);
   const portrait=document.documentElement.dataset.touchLayout==='portrait'||document.body.classList.contains('results-open');
   const split=next==='main'||next==='studio'?1:portrait?Math.ceil(items.length/2):items.length;

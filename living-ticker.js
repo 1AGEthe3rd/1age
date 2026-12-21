@@ -24,13 +24,18 @@ function restart(){
 }
 new MutationObserver(restart).observe(t,{attributes:true,attributeFilter:['hidden']});
 function select(slug,accent){const p=[...document.querySelectorAll('.project-planet')].find(p=>{try{return new URL(p.href).hostname==='1age.'+slug}catch{return false}});const c=slug==='world'?'#1BFD9C':(p?getComputedStyle(p).getPropertyValue('--accent').trim():accent)||'#1bfd9c';t.style.setProperty('--ticker-accent',c);const logo=document.createElement('img');logo.src='/assets/1age-logo.svg';logo.alt='1AGE';logo.draggable=false;logo.style.cssText='height:2em;width:2em;object-fit:contain;flex:none';const title=document.createElement('span');title.className='ticker-app-name';title.style.color=c;title.textContent=slug[0].toUpperCase()+slug.slice(1);h.replaceChildren(logo,title,document.createTextNode(' — '+(descriptions[slug]||'Explore applications')));restart();}
+let showingWorld=false;
 if(document.documentElement.dataset.mainDial==='ten'){
  const globe=document.querySelector('.world-globe');
- window.addEventListener('1age-globe-activated',()=>{
-  // Opening the dial first lays out the planets and selects the top one.
-  requestAnimationFrame(()=>{
-   if(globe?.getAttribute('aria-expanded')==='true')select('world','#1BFD9C');
-  });
+ function world(){
+  showingWorld=true;
+  select('world','#1BFD9C');
+ }
+ globe.addEventListener('1age-globe-contact',world);
+ window.addEventListener('1age-globe-activated',world);
+ window.addEventListener('1age-dial-contact',()=>{
+  if(showingWorld)select('page','#55B8FF');
+  showingWorld=false;
  });
 }
-window.addEventListener('1age-project-selected',e=>{const {slug,accent}=e.detail||{};if(slug)select(slug,accent);});v.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;drag={id:e.pointerId,start:e.clientX,x};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing';});v.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;x=Math.max(leftEdge(),Math.min(0,drag.x+e.clientX-drag.start));render();});for(const type of ['pointerup','pointercancel','lostpointercapture'])v.addEventListener(type,e=>{if(drag?.id!==e.pointerId)return;drag=null;v.style.cursor='grab';hold=performance.now()+1800;});v.addEventListener('dragstart',e=>e.preventDefault());select('world','#1bfd9c');frame=requestAnimationFrame(tick);window.addEventListener('pagehide',()=>cancelAnimationFrame(frame));window.addEventListener('pageshow',e=>{if(e.persisted){last=0;frame=requestAnimationFrame(tick);}});});})();
+window.addEventListener('1age-project-selected',e=>{const {slug,accent}=e.detail||{};if(slug&&!showingWorld)select(slug,accent);});v.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;drag={id:e.pointerId,start:e.clientX,x};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing';});v.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;x=Math.max(leftEdge(),Math.min(0,drag.x+e.clientX-drag.start));render();});for(const type of ['pointerup','pointercancel','lostpointercapture'])v.addEventListener(type,e=>{if(drag?.id!==e.pointerId)return;drag=null;v.style.cursor='grab';hold=performance.now()+1800;});v.addEventListener('dragstart',e=>e.preventDefault());select('world','#1bfd9c');frame=requestAnimationFrame(tick);window.addEventListener('pagehide',()=>cancelAnimationFrame(frame));window.addEventListener('pageshow',e=>{if(e.persisted){last=0;frame=requestAnimationFrame(tick);}});});})();

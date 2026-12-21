@@ -57,6 +57,7 @@
     if (hasTurned) showPreview(nearestIndex(angle));
   }
   function snap(screenDirection) {
+    window.dispatchEvent(new Event('1age-dial-contact'));
     if (!open) return;
     hasTurned = true;
     // At the front/bottom of the orbit, move planets in the arrow's screen direction.
@@ -100,6 +101,7 @@
     // Landscape touch can start on the open scene, not only the thin ellipse.
     if (!linear && !link && (radius < .72 || radius > 1.30)) return;
     cancelAnimationFrame(animation); animation=0;targetAngle=angle;moved = false;
+    window.dispatchEvent(new Event('1age-dial-contact'));
     gesture = {id:event.pointerId, x:event.clientX, y:event.clientY, last:pointAngle(event), pending:0, link,touch:event.pointerType==='touch',linear,lastX:event.clientX,intent:linear?'pending':'rotate'};
     if(!linear)scene.setPointerCapture(event.pointerId);
   });
