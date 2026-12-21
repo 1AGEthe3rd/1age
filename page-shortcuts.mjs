@@ -65,3 +65,8 @@ contextualActions(page,async()=>{
   {label:'Close',action:()=>page.focus()}
  ];
 });
+
+const exchange=document.querySelector('.project-planet[data-slot="7"]');
+if(exchange)contextualActions(exchange,()=>['Swap','Convert','Trade','Collateral','Assets','Transactions'].map(label=>({
+ label,href:'https://1age.exchange/application.html?tool='+label
+})));
