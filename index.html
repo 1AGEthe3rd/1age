@@ -75,20 +75,20 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ti
 <meta name="twitter:description" content="1AGE is a blockchain project building infrastructure for a unified global economy, connecting the digital and physical worlds.">
 <meta name="twitter:image" content="https://1age.com/assets/1age-logo.png">
 <style>
-html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] {
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track:is([data-menu="main"],[data-menu="studio"]) {
   overflow:visible!important;
   justify-content:flex-end!important;
   --reach:clamp(84px,25dvh,110px);
 }
-html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] .header-planet {
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track:is([data-menu="main"],[data-menu="studio"]) .header-planet {
   position:absolute!important;
   inset:var(--down,0) var(--left,0) auto auto!important;
 }
-[data-menu="main"] .header-planet:first-child {--left:var(--reach)}
+:is([data-menu="main"],[data-menu="studio"]) .header-planet:first-child {--left:var(--reach)}
 [data-menu="main"] .header-planet:nth-child(3) {--left:calc(var(--reach)*.71);--down:calc(var(--reach)*.71)}
-[data-menu="main"] .header-planet:last-child {--down:var(--reach)}
+:is([data-menu="main"],[data-menu="studio"]) .header-planet:last-child {--down:var(--reach)}
 @media(prefers-reduced-motion:no-preference){
- html[data-touch-layout="landscape"] .header-slider-track[data-menu="main"] .header-planet {animation:menuFan .22s ease-out}
+ html[data-touch-layout="landscape"] .header-slider-track:is([data-menu="main"],[data-menu="studio"]) .header-planet {animation:menuFan .22s ease-out}
  @keyframes menuFan {from{translate:var(--left,0) calc(-1 * var(--down,0));scale:.3;opacity:0}}
 }
 html[data-touch-layout="landscape"][data-home-site] body.home-screen .search-expander > .search-circle {
