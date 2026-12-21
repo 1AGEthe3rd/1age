@@ -35,7 +35,7 @@ export function contextualActions(anchor,items){
   const list=await items();
   if(epoch!==now)return;
   const a=anchor.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
-  const wide=innerWidth>=660;
+  const wide=innerWidth>=660 && !(anchor.matches('.project-planet[data-slot="7"]') && innerHeight<54*list.length+20);
   const width=wide?184:Math.min(340,innerWidth-20);
   const h=54*(wide?list.length:Math.ceil(list.length/2));
   const left=wide?(x>innerWidth/2?innerWidth-width-12:12):(innerWidth-width)/2;
