@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=landscape-full-20261218-r5"></script>
+<script src="/responsive-home.js?v=landscape-052"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE — Blockchain Infrastructure for a Unified Global Economy</title><meta name="description" content="1AGE is a blockchain project building infrastructure for a unified global economy, connecting the digital and physical worlds."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE">
@@ -74,7 +74,31 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ti
 <meta name="twitter:title" content="1AGE — Blockchain Infrastructure for a Unified Global Economy">
 <meta name="twitter:description" content="1AGE is a blockchain project building infrastructure for a unified global economy, connecting the digital and physical worlds.">
 <meta name="twitter:image" content="https://1age.com/assets/1age-logo.png">
-</head>
+<style>
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] {
+  overflow:visible!important;
+  justify-content:flex-end!important;
+  --reach:clamp(84px,25dvh,110px);
+}
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] .header-planet {
+  position:absolute!important;
+  inset:var(--down,0) var(--left,0) auto auto!important;
+}
+[data-menu="main"] .header-planet:first-child {--left:var(--reach)}
+[data-menu="main"] .header-planet:nth-child(3) {--left:calc(var(--reach)*.71);--down:calc(var(--reach)*.71)}
+[data-menu="main"] .header-planet:last-child {--down:var(--reach)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-touch-layout="landscape"] .header-slider-track[data-menu="main"] .header-planet {animation:menuFan .22s ease-out}
+ @keyframes menuFan {from{translate:var(--left,0) calc(-1 * var(--down,0));scale:.3;opacity:0}}
+}
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .search-expander > .search-circle {
+  --size:max(44px,var(--home-corner));
+  box-sizing:border-box!important;flex:none!important;padding:0!important;
+  width:var(--size)!important;height:var(--size)!important;
+  min-width:var(--size)!important;min-height:var(--size)!important;
+  max-width:var(--size)!important;max-height:var(--size)!important;border-radius:50%!important;
+}
+</style></head>
 <body class="home-screen"><a class="skip" href="#main">Skip to content</a><div class="starfield" aria-hidden="true"></div>
 <header class="site-header"><div class="header-hub"><div class="header-wings" id="header-wings" hidden></div><button class="brand" type="button" aria-label="1AGE menu" aria-expanded="false" aria-controls="header-wings"><span class="brand-circle"><img src="/assets/1age-logo.svg" alt="" width="84" height="84"></span><span class="brand-name">1AGE</span></button></div>
 </header>
@@ -130,7 +154,7 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ti
 <script src="/living-ticker.js?v=menu-051" defer></script>
 </main>
 
-<script src="/homepage-world.js?v=menu-051" defer></script><script src="/homepage-home-controls.js?v=menu-051" defer></script><script src="/homepage-console-controls.js?v=portrait-fix-001" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
+<script src="/homepage-world.js?v=menu-051" defer></script><script src="/homepage-home-controls.js?v=landscape-052" defer></script><script src="/homepage-console-controls.js?v=landscape-052" defer></script><script src="/search-core.js?v=enterprise-001" defer></script><script src="/search-index.js?v=enterprise-001" defer></script><script src="/homepage-search-results.js?v=workspace-004" defer></script><script type="module" src="/homepage-hardware-input.mjs?v=portrait-fix-002"></script>
 <script>
 (()=>{let ctx,last=-Infinity;document.addEventListener('click',e=>{if(!e.isTrusted)return;const target=e.target instanceof Element?e.target.closest('button,a[href],[role="button"],summary'):null;if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('[inert]'))return;const now=performance.now();if(now-last<45)return;last=now;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=ctx||new Audio();const play=()=>{if(ctx.state!=='running'||document.hidden)return;
   const t=ctx.currentTime;
