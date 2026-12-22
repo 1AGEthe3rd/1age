@@ -58,6 +58,7 @@ html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen:is(.
 html[data-home-site="search"][data-touch-layout="desktop"] body.home-screen .world-entry{top:calc(50% + var(--earth)*.27)!important}
 
 /* Landscape phone: the center dial owns the available vertical stage. */
+html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen .world-entry{top:calc(50% + 10dvh)!important;transform:translate(-50%,-50%)!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .universe{inset:2px 0 2px!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;align-items:stretch!important;overflow:visible!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .world-scene{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen .world-scene :is(.world-globe,.project-orbit,.project-planet){min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important}
@@ -83,9 +84,11 @@ html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-heade
 html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track:is([data-menu="main"],[data-menu="studio"]) .header-planet {
   position:absolute!important;
   inset:var(--down,0) var(--left,0) auto auto!important;
+  scale:.84;
+  transform-origin:top center;
 }
 :is([data-menu="main"],[data-menu="studio"]) .header-planet:first-child {--left:var(--reach)}
-html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] {--reach:clamp(124px,39dvh,160px)}
+html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track[data-menu="main"] {--reach:clamp(88px,34dvh,144px)}
 [data-menu="main"] .header-planet:nth-child(2) {--left:calc(var(--reach)*.88);--down:calc(var(--reach)*.5)}
 [data-menu="main"] .header-planet:nth-child(4) {--left:calc(var(--reach)*.5);--down:calc(var(--reach)*.88)}
 :is([data-menu="main"],[data-menu="studio"]) .header-planet:last-child {--down:var(--reach)}
