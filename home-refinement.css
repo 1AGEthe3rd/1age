@@ -763,3 +763,14 @@ html[data-touch-layout] body.home-screen.information-open {height:100dvh!importa
   min-height:calc(min(100vw, 480px) - 16px);flex-shrink:0;
  }
 }
+
+.header-planet[href="https://1age.gold/"] .header-planet-circle {
+  box-sizing:border-box;
+  border:2px solid #dfbd75 !important;
+  background:#050505 !important;
+  box-shadow:none !important;
+}
+.header-planet[href="https://1age.gold/"]:active .header-planet-circle {
+  background:#dfbd75 !important;
+}
+.header-planet[href="https://1age.gold/"]:active img { filter:brightness(0); }
