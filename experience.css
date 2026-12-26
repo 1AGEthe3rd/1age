@@ -1,0 +1,28 @@
+/* Shared home controls. Keep the original orbit dimensions and accents. */
+.age-live[href] {
+  position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));
+  width:clamp(40px,7vmin,58px);height:clamp(40px,7vmin,58px);
+  display:grid;place-items:center;box-sizing:border-box;padding:0;margin:0;
+  border:2px solid #ff3047;border-radius:50%;background:#000;box-shadow:none;
+  z-index:55;transition:opacity .22s ease,scale .22s ease;touch-action:manipulation;
+}
+.age-live[href]::before{content:'';width:48%;aspect-ratio:1;border-radius:50%;background:#ff3047}
+.age-live[href][aria-hidden=true]{opacity:0;scale:.86;pointer-events:none}
+.age-live[href]:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.age-live[href]{transition:none}}
+.starfield canvas{width:100%;height:100%;display:block}
+body:has(#ring)>.starfield{position:fixed;inset:0;z-index:-1;pointer-events:none}
+@layer ecosystem {
+  .project-orbit .project-planet {background-image:none!important;box-shadow:none!important;filter:none!important}
+  .project-orbit .project-planet::after {content:none!important}
+  .project-orbit .project-planet:not(:active,.is-pressing,.is-selected,:hover) {background-color:#030507!important}
+  .header-planet-circle:has(img){overflow:hidden!important;position:relative}
+  .header-planet-circle img[src*="1ag.svg"],.header-planet-circle img[src*="studio.png"],.header-planet-circle img[src*="1agethe3rd-logo"]{
+    display:block!important;position:absolute!important;inset:0!important;margin:auto!important;
+    width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;
+    transform:scale(1.13)!important;border-radius:0!important;pointer-events:none;
+  }
+  .header-planet-circle img:is([src*="studio.png"],[src*="1agethe3rd-logo"]){transform:scale(1.38)!important}
+}
+body:has(#actions) .age-live{width:42px;height:42px}
+body:has(#world-intro) .age-live{z-index:120}

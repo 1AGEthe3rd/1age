@@ -1,0 +1,99 @@
+// 1AGE shared home controls. Canonical source: 1age/experience.js.
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = selector => document.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const orbit = $('.project-orbit');
+  const search = $('.search-circle');
+  const live = document.createElement('a');
+  live.href = 'https://1age.live/';
+  live.className = 'age-live';
+  live.setAttribute('aria-label', '1AGE Live');
+  live.title = '1AGE Live';
+  document.body.append(live);
+
+  // Follow the measured control, including safe areas and landscape layout.
+  function place() {
+    if (!search) return;
+    const r = search.getBoundingClientRect();
+    if (r.width > 0) {
+      live.style.width = live.style.height = r.width + 'px';
+      live.style.left = r.left + 'px';
+      live.style.top = (r.bottom + Math.max(9,r.width*.23)) + 'px';
+    }
+  }
+  function visibility() {
+    const hide = Boolean((orbit && !orbit.hidden) ||
+      document.body.matches('.search-open,.results-open,.information-open') ||
+      ($('.header-wings:not([hidden])') && !search));
+    live.inert = hide;
+    live.tabIndex = hide ? -1 : 0;
+    live.setAttribute('aria-hidden',String(hide));
+  }
+  const observer = new MutationObserver(visibility);
+  for (const node of [orbit,document.body,$('.header-wings')]) {
+    if(node) observer.observe(node,{attributes:true,attributeFilter:['hidden','class']});
+  }
+  visibility();
+  if(search){
+    const resize = new ResizeObserver(place);
+    resize.observe(search);
+    resize.observe(document.documentElement);
+    for(const type of ['resize','pageshow','1age-layout-change','load'])addEventListener(type,()=>requestAnimationFrame(place));
+    place();
+  }
+  let sky = $('.starfield');
+  if(!sky && $('#ring')){
+    sky=document.createElement('div');
+    sky.className='starfield';
+    document.body.prepend(sky);
+  }
+  if (!sky) return;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  if (!ctx) return;
+  sky.replaceChildren(canvas);
+  sky.setAttribute('aria-hidden','true');
+  let w,h,time=0,last=0,frame=0,stars=[];
+  const rand=Math.random;
+  function size(){
+    w=innerWidth;h=innerHeight;
+    const ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(2400000/(w*h)));
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    stars=Array.from({length:Math.min(340,Math.max(95,Math.floor(w*h/4900)))},(_,i)=>{
+      const depth=[.24,.52,1][i%3];
+      return {x:rand()*w,y:rand()*h,depth,r:.32+depth*(.35+rand()*.5),
+        phase:rand()*Math.PI*2,rate:.42+rand()*.92,light:.33+rand()*.55};
+    });
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='white';
+    for (const s of stars) {
+      const x=(s.x+time*s.depth*2.1)%w;
+      const y=(s.y+time*s.depth*.72)%h;
+      ctx.globalAlpha=s.light*(.8+.2*Math.sin(s.phase+time*s.rate))*
+        Math.min(1,x/10,y/10,(w-x)/10,(h-y)/10);
+      ctx.beginPath();ctx.arc(x,y,s.r,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function tick(now){
+    if(now-last>=50){
+      if(last) time+=Math.min(150,now-last)/1000;
+      last=now;draw();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function resume(){
+    cancelAnimationFrame(frame);last=0;
+    if(!motion.matches&&!document.hidden&&!$('dialog[open]')&&sky.getClientRects().length)
+      frame=requestAnimationFrame(tick);
+  }
+  addEventListener('resize',()=>{size();resume()});
+  document.addEventListener('visibilitychange',resume);
+  motion.addEventListener('change',resume);
+  const pause=new MutationObserver(resume);
+  pause.observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.querySelectorAll('dialog').forEach(d=>pause.observe(d,{attributes:true,attributeFilter:['open']}));
+  size();resume();
+}, {once:true});
