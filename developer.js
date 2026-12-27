@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = $('#toggle'), panel = $('#workspace'), ask = $('dialog'), article = $('article');
   const style = document.createElement('style');
   style.textContent = `
-    :host{--blue:#173e91;position:fixed;inset:0;pointer-events:none;z-index:56;color:white;font:15px/1.45 system-ui,sans-serif;text-align:left}
+    :host{--blue:#2468ff;position:fixed;inset:0;pointer-events:none;z-index:56;color:white;font:15px/1.45 system-ui,sans-serif;text-align:left}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     button,dialog,section{pointer-events:auto}
