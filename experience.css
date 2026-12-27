@@ -6,7 +6,8 @@
   border:2px solid #ff3047;border-radius:50%;background:#000;box-shadow:none;
   z-index:55;transition:opacity .22s ease,scale .22s ease;touch-action:manipulation;
 }
-.age-live[href]::before{content:'';width:48%;aspect-ratio:1;border-radius:50%;background:#ff3047}
+.live-eye{display:grid;place-items:center;width:48%;aspect-ratio:1;border-radius:50%;background:#ff3047;pointer-events:none}
+.live-eye::before{content:'';width:42%;aspect-ratio:1;border-radius:50%;background:#000}
 .age-live[href][aria-hidden=true]{opacity:0;scale:.86;pointer-events:none}
 .age-live[href]:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.age-live[href]{transition:none}}

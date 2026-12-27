@@ -28,6 +28,33 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }).observe(wings, { childList: true });
+  // Animate only the red center. The ring and hit target stay still.
+  function addLiveEye(button) {
+    const eye = document.createElement('span');
+    eye.className = 'live-eye';
+    eye.setAttribute('aria-hidden', 'true');
+    button.append(eye);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    function schedule() {
+      clearTimeout(timer);
+      if (reduced.matches || document.hidden) return;
+      timer = setTimeout(() => {
+        if (!button.inert && button.getClientRects().length && !document.querySelector('dialog[open]')) {
+          eye.animate([
+            { clipPath: 'ellipse(55% 55%)', easing: 'ease-in' },
+            { clipPath: 'ellipse(55% 2%)', offset: .34 },
+            { clipPath: 'ellipse(55% 2%)', offset: .41, easing: 'ease-out' },
+            { clipPath: 'ellipse(55% 55%)' }
+          ], { duration: 245 });
+        }
+        schedule();
+      }, 8000 + Math.random() * 10000);
+    }
+    document.addEventListener('visibilitychange', schedule);
+    reduced.addEventListener('change', schedule);
+    schedule();
+  }
   const orbit = $('.project-orbit');
   if (orbit && $('.world-globe')) {
     const search = $('.search-circle');
@@ -37,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     live.setAttribute('aria-label', '1AGE Live');
     live.title = '1AGE Live';
     document.body.append(live);
+    addLiveEye(live);
 
     const platform = document.body.dataset.helpPlatform;
     const help = document.createElement('a');
