@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-home-site="search" data-main-dial="ten"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/responsive-home.js?v=dial-055"></script>
+<script src="/responsive-home.js?v=dial-056"></script>
 <!-- 1AGE release: cosmic-console-20261019-r1 -->
 <title>1AGE</title><meta name="description" content="1AGE is a blockchain project building infrastructure for a unified global economy, connecting the digital and physical worlds."><meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://1age.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="1AGE">
@@ -62,7 +62,7 @@ html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen .w
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .universe{inset:2px 0 2px!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;align-items:stretch!important;overflow:visible!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen:not(.results-open):not(.information-open) #main .world-scene{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen .world-scene :is(.world-globe,.project-orbit,.project-planet){min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important}
-html[data-home-site="search"][data-touch-layout="landscape"]{--home-corner:clamp(38px,13dvh,56px);--home-stick:clamp(44px,21dvh,72px)}
+html[data-home-site="search"][data-touch-layout="landscape"]{--home-corner:clamp(38px,13dvh,56px);--menu-scale:.84;--home-stick:clamp(44px,21dvh,72px)}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen.ticker-positioned > .living-ticker:not([hidden]){display:block!important;visibility:visible!important;position:fixed!important;inset:auto max(80px,calc((100vw - 500px)/2)) 3px!important;transform:none!important;width:auto!important;max-width:500px!important;margin:0 auto!important;padding:0!important;pointer-events:auto!important;box-sizing:border-box!important;z-index:34!important}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen > .living-ticker .ticker-summary{min-height:32px!important;padding:0 6px!important;overflow:hidden}
 html[data-home-site="search"][data-touch-layout="landscape"] body.home-screen > .living-ticker .ticker-headline{font-size:14px!important;line-height:1.2}
@@ -84,7 +84,7 @@ html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-heade
 html[data-touch-layout="landscape"][data-home-site] body.home-screen .site-header .header-hub .header-slider-track:is([data-menu="main"],[data-menu="studio"]) .header-planet {
   position:absolute!important;
   inset:var(--down,0) var(--left,0) auto auto!important;
-  scale:.84;
+  scale:var(--menu-scale);
   transform-origin:top center;
 }
 :is([data-menu="main"],[data-menu="studio"]) .header-planet:first-child {--left:var(--reach)}
