@@ -74,11 +74,14 @@
   if(flat && main && globe){
    const side=Math.min(w,h);
    const button=Math.min(d.planet*1.17,side*.20);
-   d.orbitW=d.orbitH=Math.min(d.orbitW,side-button-6);
+   // Use the desktop stage margins without moving the dial center.
+   const extra=root.dataset.touchLayout==='desktop'?Math.min(8,Math.max(0,(innerHeight-h)*.1)):0;
+   d.orbitW=d.orbitH=Math.min(w-4,h+extra-4)-button;
    d.earth*=1.17;
    orbit.style.setProperty('--ui-planet-size',button+'px');
-   // A short landscape display needs clearance only while the buttons are visible.
-   scene.style.setProperty('--dial-clearance',Math.max(1,d.orbitW-button-9)+'px');
+   // Keep a radial gap on narrow screens without affecting the resting or zoomed globe.
+   const gap=Math.min(42,Math.max(14,side*.046));
+   scene.style.setProperty('--dial-clearance',Math.max(1,d.orbitW-button-2*gap)+'px');
   }
   scene.style.setProperty('--rest-earth',d.earth+'px');
   scene.style.setProperty('--earth',d.earth+'px');
