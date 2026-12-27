@@ -38,6 +38,22 @@ document.addEventListener("DOMContentLoaded", () => {
     live.title = '1AGE Live';
     document.body.append(live);
 
+    const platform = document.body.dataset.helpPlatform;
+    const help = document.createElement('a');
+    if (['1age','gold','mom'].includes(platform)) {
+      const url = new URL('https://1age.help/');
+      url.searchParams.set('platform', platform);
+      help.href = url.href;
+      help.referrerPolicy = 'no-referrer';
+      help.className = 'age-help';
+      help.setAttribute('aria-label','1AGE Help');
+      help.textContent = '?';
+      document.body.append(help);
+      const sizeHelp = () => help.style.setProperty('--size', live.offsetWidth + 'px');
+      new ResizeObserver(sizeHelp).observe(live);
+      sizeHelp();
+    }
+
     // Follow the measured control, including safe areas and landscape layout.
     function place() {
       if (!search || live.inert) return;
@@ -58,6 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!hide) place();
       live.tabIndex = hide ? -1 : 0;
       live.setAttribute('aria-hidden',String(hide));
+      help.inert = hide;
+      help.setAttribute('aria-hidden',String(hide));
     }
     const observer = new MutationObserver(visibility);
     for (const node of [orbit,document.body,$('.header-wings')]) {

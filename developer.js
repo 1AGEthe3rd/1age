@@ -160,20 +160,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   render('Documentation');
   const scene = globe.closest('.world-scene');
+  const help = document.querySelector('.age-help');
   let shift = 0;
   function layout(){
     const hidden=live.inert || globe.classList.contains('enlarged');
     host.hidden=hidden;
     if(hidden) {
       scene.style.removeProperty('translate');
+      globe.style.removeProperty('--help-clearance');
       shift=0;
       return;
     }
-    const r=globe.getBoundingClientRect(), d=live.offsetWidth;
+    const d=live.offsetWidth;
+    // Keep both controls below the globe on short screens without resizing the open dial.
+    if (help) globe.style.setProperty('--help-clearance', Math.max(1,help.offsetTop-d-30)+'px');
+    const r=globe.getBoundingClientRect();
     const upper=r.top-shift-live.offsetTop-live.offsetHeight;
     const lower=r.bottom-shift;
-    const footer=document.querySelector('footer p');
-    const limit=Math.min(innerHeight-8,footer?.offsetHeight ? footer.getBoundingClientRect().top-5 : Infinity)-d;
+    const limit=(help ? help.offsetTop-10 : innerHeight-8)-d;
     // In landscape Live sits beside the globe. Reserve a vertical tap gap below it.
     shift=Math.min(0,limit-lower-10,(limit-lower-upper)/2);
     scene.style.translate=shift ? '0 '+shift+'px' : '';
@@ -206,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
   host.addEventListener('keydown',e=>e.stopPropagation());
   const resize=new ResizeObserver(layout);
   for(const node of [globe,live,document.documentElement])resize.observe(node);
+  if (help) resize.observe(help);
   const watch=new MutationObserver(layout);
   for(const node of [live,globe])watch.observe(node,{attributes:true,attributeFilter:['aria-hidden','class','style']});
   for(const event of ['pageshow','resize','1age-layout-change']) window.addEventListener(event,()=>requestAnimationFrame(layout));
