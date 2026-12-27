@@ -26,3 +26,8 @@ body:has(#ring)>.starfield{position:fixed;inset:0;z-index:-1;pointer-events:none
 }
 body:has(#actions) .age-live{width:42px;height:42px}
 body:has(#world-intro) .age-live{z-index:120}
+
+[data-main-dial] .world-globe { --earth:var(--rest-earth); }
+[data-main-dial] .world-globe[aria-expanded="true"] {
+  --earth:min(var(--rest-earth),var(--dial-clearance,var(--rest-earth)));
+}

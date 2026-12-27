@@ -21,7 +21,7 @@
  function sync(){const next=mode();if(root.dataset.touchLayout===next)return;root.dataset.touchLayout=next;root.dataset.orbitDepth='flat';window.dispatchEvent(new Event('1age-layout-change'));}
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function dimensions(w,h,flat,portrait){
-  // Desktop keeps a compact globe and a distinct ten-app navigation ring.
+  // Base metrics before homepage enlargement.
   if(flat&&!portrait&&root.dataset.homeSite==='search'&&root.dataset.touchLayout==='desktop'){
    const side=Math.max(1,Math.min(w,h));
    // Match the founder's desktop reference: large navigation ring, substantial
@@ -53,14 +53,45 @@
   const orbitH=Math.min(h-p-30,earth*.57);
   return {planet:p,orbitW,orbitH,earth};
  }
- // Preserve the original Earth and planet sizes; use remaining scene area for the orbit.
+ // Use remaining scene area for the portrait orbit.
  function expandDial(d,w,h,flat){
   const margin=flat?12:24;
   if(flat){const maxDiameter=Math.max(d.orbitW,Math.min(w-d.planet-margin,h-d.planet-38));d.orbitW=d.orbitH=maxDiameter;}
   else {d.orbitW=Math.max(d.orbitW,Math.min(w-d.planet*1.06-margin,Math.max(d.orbitW*1.18,d.earth*1.8)));d.orbitH=Math.max(d.orbitH,Math.min(h-d.planet*1.06-24,Math.max(d.orbitH*1.35,d.earth*.85)));}
   return d;
  }
- function fit(scene){const w=scene.clientWidth,h=scene.clientHeight;if(w<1||h<1)return;const d=dimensions(w,h,root.dataset.orbitDepth==='flat',root.dataset.touchLayout==='portrait');if(root.dataset.touchLayout==='portrait'&&root.dataset.mainDial==='ten'&&scene.querySelectorAll('.project-planet').length===10)expandDial(d,w,h,root.dataset.orbitDepth==='flat');scene.style.setProperty('--earth',d.earth+'px');scene.style.setProperty('--orbit-diameter',d.orbitW+'px');scene.style.setProperty('--orbit-height',d.orbitH+'px');root.style.setProperty('--ui-planet-size',d.planet+'px');const wide=root.dataset.touchLayout!=='portrait';const globe=scene.querySelector('.world-globe'),orbit=scene.querySelector('.project-orbit');for(const [el,w,h] of [[globe,d.earth,d.earth],[orbit,d.orbitW,d.orbitH]]){if(!el)continue;for(const [key,value] of [['width',w],['height',h]]){if(wide)el.style.setProperty(key,value+'px','important');else el.style.removeProperty(key);}}}
+ function fit(scene){
+  const w=scene.clientWidth,h=scene.clientHeight;
+  if(w<1||h<1)return;
+  const flat=root.dataset.orbitDepth==='flat';
+  const portrait=root.dataset.touchLayout==='portrait';
+  const d=dimensions(w,h,flat,portrait);
+  const globe=scene.querySelector('.world-globe'),orbit=scene.querySelector('.project-orbit');
+  const main=root.dataset.mainDial==='ten' && orbit?.querySelector('.project-planet');
+  if(portrait && main)expandDial(d,w,h,flat);
+  // The former enlarged globe is now the resting size. Keep header controls independent.
+  root.style.setProperty('--ui-planet-size',d.planet+'px');
+  if(flat && main && globe){
+   const side=Math.min(w,h);
+   const button=Math.min(d.planet*1.17,side*.20);
+   d.orbitW=d.orbitH=Math.min(d.orbitW,side-button-6);
+   d.earth*=1.17;
+   orbit.style.setProperty('--ui-planet-size',button+'px');
+   // A short landscape display needs clearance only while the buttons are visible.
+   scene.style.setProperty('--dial-clearance',Math.max(1,d.orbitW-button-9)+'px');
+  }
+  scene.style.setProperty('--rest-earth',d.earth+'px');
+  scene.style.setProperty('--earth',d.earth+'px');
+  scene.style.setProperty('--orbit-diameter',d.orbitW+'px');
+  scene.style.setProperty('--orbit-height',d.orbitH+'px');
+  for(const [el,width,height] of [[globe,'var(--earth)','var(--earth)'],[orbit,d.orbitW+'px',d.orbitH+'px']]){
+   if(!el)continue;
+   for(const [key,value] of [['width',width],['height',height]]){
+    if(!portrait)el.style.setProperty(key,value,'important');
+    else el.style.removeProperty(key);
+   }
+  }
+ }
  window.OneAGEHomeLayout=Object.freeze({mode,dimensions,expandDial,fit,depth:()=>root.dataset.orbitDepth==='spatial'});
  landscape.addEventListener('change',sync);window.addEventListener('resize',sync,{passive:true});window.addEventListener('pageshow',sync);window.addEventListener('orientationchange',sync);window.screen?.orientation?.addEventListener?.('change',sync);sync();
 })();
