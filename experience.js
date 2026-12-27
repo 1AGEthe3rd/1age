@@ -2,6 +2,32 @@
 document.addEventListener("DOMContentLoaded", () => {
   const $ = selector => document.querySelector(selector);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Each menu builds a fresh track. Animate after its initial scroll position is set.
+  const wings = $('.header-wings');
+  if (wings) new MutationObserver(() => {
+    const track = wings.querySelector('.header-slider-track');
+    if (!track) return;
+    const buttons = [...track.querySelectorAll('.header-planet')];
+    // Replace the landscape-only fan so two animations never compete.
+    for (const button of buttons) button.style.animation = 'none';
+    if (motion.matches) return;
+    requestAnimationFrame(() => {
+      if (!track.isConnected || motion.matches) return;
+      const brand = track.querySelector('.brand');
+      if (!brand) return;
+      const center = brand.getBoundingClientRect();
+      const positions = buttons.map(button => button.getBoundingClientRect());
+      buttons.forEach((button, index) => {
+        const box = positions[index];
+        const x = center.left + center.width / 2 - box.left - box.width / 2;
+        const y = center.top - box.top;
+        button.animate([
+          { translate: x + 'px ' + y + 'px', scale: .65, opacity: 0 },
+          { translate: '0px 0px', opacity: 1 }
+        ], { duration: 320, easing: 'cubic-bezier(.2,.85,.25,1)' });
+      });
+    });
+  }).observe(wings, { childList: true });
   const orbit = $('.project-orbit');
   const search = $('.search-circle');
   const live = document.createElement('a');
