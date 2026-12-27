@@ -32,18 +32,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = $('#toggle'), panel = $('#workspace'), ask = $('dialog'), article = $('article');
   const style = document.createElement('style');
   style.textContent = `
-    :host{--blue:#55b8ff;position:fixed;inset:0;pointer-events:none;z-index:56;color:white;font:15px/1.45 system-ui,sans-serif;text-align:left}
+    :host{--blue:#173e91;position:fixed;inset:0;pointer-events:none;z-index:56;color:white;font:15px/1.45 system-ui,sans-serif;text-align:left}
     *{box-sizing:border-box}
     [hidden]{display:none!important}
     button,dialog,section{pointer-events:auto}
     button,input,select,textarea{font:inherit;color:inherit;background:#050a10;border:1px solid #29405a;border-radius:10px;padding:9px 13px}
     button{cursor:pointer;font-weight:600}
-    button:hover,a,small,output{color:var(--blue)}
+    button:hover,a,small,output{color:white}button:hover{border-color:var(--blue)}
     :focus-visible{outline:2px solid white;outline-offset:2px}
     #toggle{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);transform:translateX(-50%);padding:0;border:2px solid var(--blue);border-radius:50%;color:var(--blue);background:black;display:grid;place-items:center;transition:background .18s,color .18s,opacity .2s}
     #toggle svg{width:62%}
-    #toggle:is(:active,[aria-pressed=true]),.primary,nav button[aria-current=true]{background:var(--blue);color:#000;border-color:var(--blue)}
-    #dock button{position:absolute;top:var(--y);height:var(--d);color:var(--blue);border-radius:32px;min-width:82px}
+    #toggle:is(:active,[aria-pressed=true]),.primary,nav button[aria-current=true]{background:var(--blue);color:white;border-color:var(--blue)}
+    #dock button{position:absolute;top:var(--y);height:var(--d);color:white;border-color:var(--blue);border-radius:32px;min-width:82px}
     #restore{left:calc(var(--x) + var(--d)*.5 + 12px)}
     #docs{right:calc(100% - var(--x) + var(--d)*.5 + 12px)}
     @media(prefers-reduced-motion:no-preference){#dock button{animation:reveal .34s ease-out}}
