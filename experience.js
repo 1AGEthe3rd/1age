@@ -29,43 +29,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }).observe(wings, { childList: true });
   const orbit = $('.project-orbit');
-  const search = $('.search-circle');
-  const live = document.createElement('a');
-  live.href = 'https://1age.live/';
-  live.className = 'age-live';
-  live.setAttribute('aria-label', '1AGE Live');
-  live.title = '1AGE Live';
-  document.body.append(live);
+  if (orbit && $('.world-globe')) {
+    const search = $('.search-circle');
+    const live = document.createElement('a');
+    live.href = 'https://1age.live/';
+    live.className = 'age-live';
+    live.setAttribute('aria-label', '1AGE Live');
+    live.title = '1AGE Live';
+    document.body.append(live);
 
-  // Follow the measured control, including safe areas and landscape layout.
-  function place() {
-    if (!search) return;
-    const r = search.getBoundingClientRect();
-    if (r.width > 0) {
-      live.style.width = live.style.height = r.width + 'px';
-      live.style.left = r.left + 'px';
-      live.style.top = (r.bottom + Math.max(9,r.width*.23)) + 'px';
+    // Follow the measured control, including safe areas and landscape layout.
+    function place() {
+      if (!search || live.inert) return;
+      const r = search.getBoundingClientRect();
+      if (r.width > 0) {
+        live.style.width = live.style.height = r.width + 'px';
+        live.style.left = r.left + 'px';
+        live.style.top = (r.bottom + Math.max(9,r.width*.23)) + 'px';
+      }
     }
-  }
-  function visibility() {
-    const hide = Boolean((orbit && !orbit.hidden) ||
-      document.body.matches('.search-open,.results-open,.information-open') ||
-      ($('.header-wings:not([hidden])') && !search));
-    live.inert = hide;
-    live.tabIndex = hide ? -1 : 0;
-    live.setAttribute('aria-hidden',String(hide));
-  }
-  const observer = new MutationObserver(visibility);
-  for (const node of [orbit,document.body,$('.header-wings')]) {
-    if(node) observer.observe(node,{attributes:true,attributeFilter:['hidden','class']});
-  }
-  visibility();
-  if(search){
-    const resize = new ResizeObserver(place);
-    resize.observe(search);
-    resize.observe(document.documentElement);
-    for(const type of ['resize','pageshow','1age-layout-change','load'])addEventListener(type,()=>requestAnimationFrame(place));
-    place();
+    function visibility() {
+      const hide = Boolean(!orbit.hidden || $('dialog[open]') ||
+        $('#ring button[aria-current="true"]:not(:first-child)') ||
+        document.body.matches('.search-open,.results-open,.information-open') ||
+        ($('.header-wings:not([hidden])') && !search));
+      live.inert = hide;
+      // Search can move without resizing. Re-anchor before the first visible frame.
+      if (!hide) place();
+      live.tabIndex = hide ? -1 : 0;
+      live.setAttribute('aria-hidden',String(hide));
+    }
+    const observer = new MutationObserver(visibility);
+    for (const node of [orbit,document.body,$('.header-wings')]) {
+      if(node) observer.observe(node,{attributes:true,attributeFilter:['hidden','class']});
+    }
+    if ($('#ring')) observer.observe(orbit,{subtree:true,attributes:true,attributeFilter:['hidden','class','aria-current']});
+    for (const dialog of document.querySelectorAll('dialog')) {
+      observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+    }
+    visibility();
+    if(search){
+      const resize = new ResizeObserver(place);
+      resize.observe(search);
+      resize.observe(document.documentElement);
+      for(const type of ['resize','pageshow','1age-layout-change','load'])addEventListener(type,()=>requestAnimationFrame(place));
+    }
   }
   let sky = $('.starfield');
   if(!sky && $('#ring')){
