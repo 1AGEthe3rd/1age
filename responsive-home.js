@@ -78,6 +78,10 @@
    // Use the desktop stage margins without moving the dial center.
    const extra=root.dataset.touchLayout==='desktop'?Math.min(8,Math.max(0,(innerHeight-h)*.1)):0;
    d.orbitW=d.orbitH=Math.min(w-4,h+extra-4)-slot;
+   if(root.dataset.touchLayout==='landscape'){
+    const button=parseFloat(getComputedStyle(document.body).getPropertyValue('--key')) || 48;
+    d.orbitW=d.orbitH=side-button-2;
+   }
    d.earth*=1.17;
    orbit.style.setProperty('--ui-planet-size','calc(var(--home-corner) * var(--menu-scale, 1))');
    // Keep a radial gap on narrow screens without affecting the resting or zoomed globe.
