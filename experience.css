@@ -82,8 +82,8 @@ body[data-help-platform="mom"] {padding-bottom:calc(76px + env(safe-area-inset-b
     & .console-controls {display:none!important}
     & .world-scene {translate:none!important}
     & .world-globe:not(.enlarged) {
-      /* Reserve the same two buttons and radial gaps before and after opening. */
-      --earth:min(var(--rest-earth), calc(100dvh - 2 * var(--key) - 12px),
+      /* Allow 12px of radial clearance plus the 3px outer inset on each side. */
+      --earth:min(var(--rest-earth), calc(100dvh - 2 * var(--key) - 30px),
         calc(100vw - 2 * (var(--edge) + 3 * var(--step))))!important;
     }
     & :is(.site-header,.age-live,.age-help),

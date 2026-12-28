@@ -10,11 +10,11 @@
   const body=document.body;
   const editing=Boolean(document.activeElement?.matches?.('input,textarea,[contenteditable="true"]'));
 
-  const suppressed=orbit.hidden||editing||['search-open','results-open','information-open'].some(c=>body.classList.contains(c));
+  const suppressed=document.documentElement.dataset.touchLayout==='landscape'||orbit.hidden||editing||['search-open','results-open','information-open'].some(c=>body.classList.contains(c));
   ticker.hidden=suppressed;
   ticker.inert=suppressed;
   if(suppressed)ticker.style.setProperty('display','none','important');
-  else if(document.documentElement.dataset.touchLayout==='landscape'){ticker.style.setProperty('display','block','important');ticker.style.setProperty('visibility','visible','important');ticker.style.setProperty('pointer-events','auto','important');}else{ticker.style.removeProperty('display');ticker.style.removeProperty('visibility');ticker.style.removeProperty('pointer-events');}
+  else ticker.style.removeProperty("display");
  }
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('focusin',sync);
