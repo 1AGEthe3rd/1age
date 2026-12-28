@@ -55,7 +55,7 @@
   wings.hidden=next==='closed';wings.replaceChildren();brand.setAttribute('aria-expanded',String(next!=='closed'));
   if(next==='closed'){if(restoreFocus)brand.focus({preventScroll:true});return;}
   const items=next==='studio'?studioLinks:next==='social'?[{name:'Back',symbol:'‹',action:()=>header('main')},...socials]:[studio,{name:'Cash',fullName:'1AGE Cash',url:'https://1age.cash/',art:'<circle cx="32" cy="32" r="25"/><path d="M32 13v38M41 22c-5-7-18-5-18 3 0 9 18 5 18 14 0 8-13 10-18 3"/>'},{name:'Gold',fullName:'1AGE Gold',url:'https://1age.gold/',image:'/assets/1ag.svg'},{name:'Plus',fullName:'1AGE Plus',url:'https://1age.plus/?src=home',art:'<path d="M32 10v44M10 32h44"/>'},{name:'Social',art:paths.social,action:()=>header('social')}];
-  const track=document.createElement('div');track.className='header-slider-track';track.dataset.menu=next;track.tabIndex=0;track.setAttribute('aria-label','Slide menu horizontally');wings.append(track);
+  const track=document.createElement('div');track.className='header-slider-track';track.dataset.menu=next;track.tabIndex=0;track.setAttribute('aria-label','1AGE menu items');wings.append(track);
   const portrait=document.documentElement.dataset.touchLayout==='portrait'||document.body.classList.contains('results-open');
   const split=next==='main'?2:next==='studio'?1:portrait?Math.ceil(items.length/2):items.length;
   items.forEach((item,index)=>{
@@ -70,7 +70,14 @@
    const label=document.createElement('span');label.textContent=item.name;node.append(circle,label);track.append(node);
   });
   if(!track.contains(brand))track.append(brand);
-  requestAnimationFrame(()=>{if(group==='closed'||!track.isConnected)return;track.scrollLeft=portrait?brand.offsetLeft-(track.clientWidth-brand.offsetWidth)/2:track.scrollWidth;});
+  requestAnimationFrame(()=>{
+   if(group==='closed'||!track.isConnected)return;
+   if(getComputedStyle(track).flexDirection==='column'){
+    track.scrollTop=brand.offsetTop-(track.clientHeight-brand.offsetHeight)/2;
+   } else {
+    track.scrollLeft=portrait?brand.offsetLeft-(track.clientWidth-brand.offsetWidth)/2:track.scrollWidth;
+   }
+  });
   if(next==='studio')track.querySelector('a').focus({preventScroll:true});
   else if(restoreFocus)brand.focus({preventScroll:true});
  }
