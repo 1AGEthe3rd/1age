@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const root = host.attachShadow({mode:'open'});
   root.innerHTML = `
     <button id="toggle" aria-label="Developer Mode" aria-pressed="false" aria-controls="workspace">
-      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 10-6 6 6 6m14-12 6 6-6 6M19 6l-6 20"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 10-6 6 6 6m14-12 6 6-6 6M19 6l-6 20"/></svg>
     </button>
     <dialog aria-labelledby="question">
       <small>1AGE DEV</small>

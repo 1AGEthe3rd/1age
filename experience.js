@@ -34,30 +34,27 @@ document.addEventListener("DOMContentLoaded", () => {
     eye.className = 'live-eye';
     eye.setAttribute('aria-hidden', 'true');
     button.append(eye);
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let timer;
-    function schedule() {
-      clearTimeout(timer);
-      if (reduced.matches || document.hidden) return;
-      timer = setTimeout(() => {
-        if (!button.inert && button.getClientRects().length && !document.querySelector('dialog[open]')) {
-          eye.animate([
-            { clipPath: 'ellipse(55% 55%)', easing: 'ease-in' },
-            { clipPath: 'ellipse(55% 2%)', offset: .34 },
-            { clipPath: 'ellipse(55% 2%)', offset: .41, easing: 'ease-out' },
-            { clipPath: 'ellipse(55% 55%)' }
-          ], { duration: 245 });
-        }
-        schedule();
-      }, 8000 + Math.random() * 10000);
+    const lid = document.createElement('span');
+    lid.className = 'live-lid';
+    lid.setAttribute('aria-hidden', 'true');
+    button.append(lid);
+  }
+  function pressFeedback(button) {
+    if (!button) return;
+    // Touch browsers can defer :active until release on a scrollable page.
+    const clearPress = () => button.classList.remove('is-pressing');
+    button.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0) button.classList.add('is-pressing');
+    });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
+      button.addEventListener(type, clearPress);
     }
-    document.addEventListener('visibilitychange', schedule);
-    reduced.addEventListener('change', schedule);
-    schedule();
+    window.addEventListener('blur', clearPress);
   }
   const orbit = $('.project-orbit');
   if (orbit && $('.world-globe')) {
     const search = $('.search-circle');
+    if (search) search.innerHTML = '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="19" cy="13" r="9"/><path d="M12.6 19.4 4 28"/></svg>';
     const live = document.createElement('a');
     live.href = 'https://1age.live/';
     live.className = 'age-live';
@@ -65,6 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
     live.title = '1AGE Live';
     document.body.append(live);
     addLiveEye(live);
+    pressFeedback(live);
+    pressFeedback(search);
+    pressFeedback($('.brand'));
 
     const platform = document.body.dataset.helpPlatform;
     const help = document.createElement('a');

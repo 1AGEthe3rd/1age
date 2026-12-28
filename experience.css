@@ -163,3 +163,49 @@ body[data-help-platform="mom"] {padding-bottom:calc(76px + env(safe-area-inset-b
     }
   }
 }
+
+/* Home controls. Preserve keyboard focus rings and the outer Live hit area. */
+@layer homeFeedback {
+  .home-screen .brand .brand-circle {box-shadow:none!important;filter:none!important}
+  .home-screen .brand:is(:active,.is-pressing,[aria-expanded=true]) .brand-circle {
+    background:var(--green,#1bfd9c)!important;
+  }
+  .home-screen .search-circle {padding:0!important;display:grid!important;place-items:center!important}
+  .home-screen .search-circle svg {width:63%!important;height:63%!important;pointer-events:none}
+  .home-screen .search-circle:is(:active,.is-pressing,[aria-expanded=true]) {
+    background:#1bfd9c!important;color:black!important;box-shadow:none!important;
+  }
+  .home-screen.dev-active .search-circle[aria-expanded=true] {background:#2468ff!important}
+  .home-screen.dev-active .search-circle[aria-expanded=true] svg {color:white!important}
+  .age-live[href] {overflow:hidden}
+  .age-live[href]:is(:active,.is-pressing) {background:#ff3047!important}
+  .age-live:is(:active,.is-pressing) .live-lid {visibility:hidden}
+  .age-live:is(:active,.is-pressing) .live-eye {background:black}
+  .age-live:is(:active,.is-pressing) .live-eye::before {background:#ff3047}
+}
+.live-lid {
+  position:absolute;inset:-16% -15% auto;height:116%;pointer-events:none;
+  box-sizing:border-box;background:#090103;border-bottom:2px solid #ff3047;
+  border-radius:0 0 50% 50% / 0 0 24% 24%;transform:translateY(-100%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .age-live:not([aria-hidden=true]) .live-lid {animation:live-drowsy 12s ease-in-out infinite}
+}
+@keyframes live-drowsy {
+  0%,24%,84%,100% {transform:translateY(-100%)}
+  47% {transform:translateY(-53%)}
+  54% {transform:translateY(-63%)}
+  75%,79% {transform:translateY(0)}
+}
+
+@layer homeFeedback {
+  /* Invert the SVG's black backing and multiply it away on the green fill. */
+  .brand:is(:active,.is-pressing,[aria-expanded=true]) .brand-circle img {
+    filter:invert(1) grayscale(1)!important;mix-blend-mode:multiply;background:transparent!important;
+  }
+  .header-planet-circle img:is([src$="studio-besuto.svg"],[src$="studio-northleftchef.svg"]) {
+    width:100%!important;height:100%!important;padding:0!important;border-radius:50%;
+  }
+  .header-planet-circle img[src$="studio-besuto.svg"] {transform:scale(1.105)!important}
+  .header-planet-circle:has(img[src*="/studio-"]) {overflow:hidden!important}
+}
